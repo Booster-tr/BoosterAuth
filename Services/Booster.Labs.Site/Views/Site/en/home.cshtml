@@ -10,11 +10,11 @@
     <partial name="~/Views/Site/_GameJsonLd.cshtml" model="m" />
 }
 
-@* Scroll-driven 3D scene. Text sits on top of the scene; short strings used by JS come via data-t-*. Without 3D
-   (no WebGL / reduced motion) every stop becomes a normal section with a screenshot. *@
-<section class="story" data-story data-kit="@V("/models/kit3.glb")" data-module="@V("/js/story3d.js")"
-         data-t-miss="Tap the blocks on the table" data-t-win="Table cleared!" data-t-boss="Castle down!" data-t-armed="Now tap the table"
-         data-t-freeze="Frozen: everything shatters like glass" data-t-extra="+3 shots">
+@* Scroll-driven 3D scene. Text sits directly on the scene, no boxes; every stop has its own colour and layout. Short strings
+   used by JS come via data-t-*. Without 3D (no WebGL / reduced motion) every stop becomes a normal section with a screenshot. *@
+<section class="story" data-story data-kit="@V("/models/kit4.glb")" data-decor="@V("/models/decor4.glb")" data-module="@V("/js/story3d.js")"
+         data-t-miss="Tap the blocks on the table!" data-t-win="Table cleared!" data-t-boss="Castle down!" data-t-armed="Loaded! Now tap the table"
+         data-t-freeze="Frozen! Everything shatters like glass now" data-t-extra="+3 shots, yours!">
     <div class="stage" data-stage aria-hidden="true">
         <picture class="poster">
             <source media="(max-aspect-ratio: 1/1)" srcset="/img/bb/poster-tall.webp" />
@@ -28,67 +28,76 @@
     <div class="chapters">
         <article class="ch ch-hero" data-ch="hero" id="top">
             <div class="hero-copy">
-                <h1 class="hero-title"><span>Tap.</span> <span>Launch.</span> <span>Smash.</span></h1>
-                <p class="lead">Tap a block on the table and the ball flies right there. Bring towers down with real physics; no two collapses are alike.</p>
+                <h1 class="hero-title"><span>Tap.</span> <span>Launch.</span> <span>Smash!</span></h1>
+                <p class="lead">Tap a block on the table and the ball flies right there. Watch the tower wobble and the glass shatter!</p>
+                <button type="button" class="act" data-try>Smash your first tower!</button>
                 <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
             </div>
-            <p class="hint" data-hint><span class="hint-ring"></span>Go on, tap a block on the table</p>
+            <p class="hint" data-hint><span class="hint-ring"></span>Or tap one yourself: which block?</p>
             <figure class="shot"><img src="~/img/bb/shots/play-forest.webp" alt="Wooden and glass blocks on a table in the pine forest, a slingshot in front" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="how" id="play">
-            <div class="panel">
-                <h2>No aiming. It goes where you tap.</h2>
-                <ol class="steps">
-                    <li><b>Tap</b><span>Tap a block on the table. No dragging, no pulling back.</span></li>
-                    <li><b>The ball flies</b><span>Your launcher turns to face it; the ball goes straight there at full speed.</span></li>
-                    <li><b>Clear the table</b><span>Break every block or knock it off the table. Fewer shots, more stars.</span></li>
+        <article class="ch lay-left c-blue" data-ch="how" id="play">
+            <div class="copy">
+                <h2 class="flag">No aiming. No fuss!</h2>
+                <p class="say">No dragging, no pull-and-release. Wherever your finger lands, the ball goes.</p>
+                <ol class="tiles">
+                    <li><b>Tap</b><span>Pick a block.</span></li>
+                    <li><b>Launch</b><span>The ball flies straight.</span></li>
+                    <li><b>Clear</b><span>Leave nothing on the table!</span></li>
                 </ol>
+                <p class="dare">Fewer shots, more stars. Can you grab all three?</p><br />
+                <button type="button" class="act" data-act>Take a shot!</button>
             </div>
         </article>
 
-        <article class="ch" data-ch="materials" id="materials">
-            <div class="panel">
-                <h2>Every material falls its own way</h2>
-                <p>Glass and ice shatter with one solid hit. Wood, stone and metal don't break: you have to push them off the table.</p>
+        <article class="ch lay-right c-teal" data-ch="materials" id="materials">
+            <div class="copy">
+                <h2 class="flag">Know what you're smashing</h2>
+                <p class="say">Glass and ice shatter in one hit. Wood, stone and metal fight back; you'll have to push them off the table!</p>
                 <ul class="mats">
-                    <li class="mat-glass"><b>Glass</b><span>Shatters into pieces</span></li>
-                    <li class="mat-ice"><b>Ice</b><span>Slippery and brittle</span></li>
-                    <li class="mat-wood"><b>Wood</b><span>Light; logs roll away</span></li>
-                    <li class="mat-stone"><b>Stone</b><span>Heavy and stubborn</span></li>
-                    <li class="mat-metal"><b>Metal</b><span>Heaviest; hit it dead centre</span></li>
+                    <li class="mat-glass"><b>Glass</b>shatters</li>
+                    <li class="mat-ice"><b>Ice</b>slippery, brittle</li>
+                    <li class="mat-wood"><b>Wood</b>light, logs roll</li>
+                    <li class="mat-stone"><b>Stone</b>heavy, stubborn</li>
+                    <li class="mat-metal"><b>Metal</b>hit it dead centre!</li>
                 </ul>
+                <button type="button" class="act" data-act>Smash the glass!</button>
             </div>
             <figure class="shot"><img src="~/img/bb/shots/play-harbor.webp" alt="Mixed blocks on a table on the beach in the Harbor world" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="boosters" id="boosters">
-            <div class="panel">
-                <h2>Pick a booster, then tap</h2>
-                <p>Just like in the game: tap one on the bar to load it, and your next tap uses it. Freeze and +Ball work instantly. Try them here.</p>
-                <div class="boosters" role="group" aria-label="Boosters">
-                    <button type="button" data-booster="tnt" aria-pressed="false"><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" /><b>TNT</b><span>Explodes where it lands</span></button>
-                    <button type="button" data-booster="lightning" aria-pressed="false"><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" /><b>Lightning</b><span>Jumps block to block</span></button>
-                    <button type="button" data-booster="giant" aria-pressed="false"><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" /><b>Giant ball</b><span>Huge and heavy</span></button>
-                    <button type="button" data-booster="triple" aria-pressed="false"><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" /><b>Triple shot</b><span>One tap, three balls</span></button>
-                    <button type="button" data-booster="freeze" aria-pressed="false"><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" /><b>Freeze</b><span>Everything breaks like glass</span></button>
-                    <button type="button" data-booster="extra" aria-pressed="false"><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" /><b>+Ball</b><span>Extra shots</span></button>
+        <article class="ch ch-boosters c-purple" data-ch="boosters" id="boosters">
+            <div class="stack">
+                <div class="copy">
+                    <h2 class="flag">Load up and cause chaos!</h2>
+                    <p class="say">Pick a power below, then tap the table. They all work right here, so go on, try one!</p>
+                </div>
+                <div class="bar" role="group" aria-label="Boosters">
+                    <button type="button" data-booster="tnt" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" /></span><b>TNT</b><span>Boom!</span></button>
+                    <button type="button" data-booster="lightning" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" /></span><b>Lightning</b><span>Chains block to block</span></button>
+                    <button type="button" data-booster="giant" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" /></span><b>Giant ball</b><span>Flattens everything</span></button>
+                    <button type="button" data-booster="triple" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" /></span><b>Triple shot</b><span>One tap, three balls</span></button>
+                    <button type="button" data-booster="freeze" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" /></span><b>Freeze</b><span>Freezes it all</span></button>
+                    <button type="button" data-booster="extra" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" /></span><b>+Ball</b><span>Extra shots</span></button>
                 </div>
             </div>
             <figure class="shot"><img src="~/img/bb/shots/play-volcano.webp" alt="A level with TNT blocks in the Volcano world" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="obstacles" id="obstacles">
-            <div class="panel">
-                <h2>Spinning obstacles, sliding tables</h2>
-                <p>Obstacle bars never break: they spin or swing back and forth, so wait for the right moment and shoot through the gap. Later on, tables slide, spin, rise and even flip; some levels have more than one table.</p>
+        <article class="ch lay-right c-orange" data-ch="obstacles" id="obstacles">
+            <div class="copy">
+                <h2 class="flag">Timing is everything!</h2>
+                <p class="say">The propeller spins, the table slides. Watch for the gap and shoot through!</p>
+                <p class="sub">Later on, tables rise and even flip, and some levels throw several tables at you.</p>
+                <button type="button" class="act" data-act>Shoot through!</button>
             </div>
         </article>
 
-        <article class="ch" data-ch="launchers" id="launchers">
-            <div class="panel">
-                <h2>From Slingshot to Golden Throne</h2>
-                <p>Every launcher shoots its own way and has its own edge against materials: the catapult is better on stone, the cannon on metal. The strongest isn't always the right one.</p>
+        <article class="ch lay-left c-green" data-ch="launchers" id="launchers">
+            <div class="copy">
+                <h2 class="flag">Pick your launcher, show your style</h2>
+                <p class="say">Start with the slingshot, topple stone with the catapult, punch through metal with the cannon. Every launcher has a trick, and the strongest isn't always the right one.</p>
                 <ul class="shelf">
                     <li><img src="~/img/bb/icons/weapon-sling.webp" alt="" width="160" height="160" loading="lazy" /><b>Slingshot</b></li>
                     <li><img src="~/img/bb/icons/weapon-catapult.webp" alt="" width="160" height="160" loading="lazy" /><b>Catapult</b></li>
@@ -100,11 +109,11 @@
             </div>
         </article>
 
-        <article class="ch" data-ch="castle" id="castle">
-            <div class="panel">
-                <h2>Boss castles, and your own</h2>
-                <p>Boss castles stand in the way across the worlds: hit the heart stone and watch them fall. In Castle mode, design your own castle block by block and attack real players' castles.</p>
-                <p>Race your group in the weekly tournament, with medals for the top spots. Climb the leagues and spend medals on new block packs.</p>
+        <article class="ch lay-left c-red" data-ch="castle" id="castle">
+            <div class="copy">
+                <h2 class="flag">Hit the heart, drop the castle!</h2>
+                <p class="say">A stone glows at the heart of every boss castle. One clean hit and the whole thing comes down!</p>
+                <p class="sub">Then build your own castle block by block and wreck your rivals'. Beat your group in the weekly tournament and climb to the top league!</p>
                 <ol class="leagues" aria-label="Leagues, bottom to top">
                     <li><img src="~/img/bb/icons/league-bronze.webp" alt="" width="160" height="160" loading="lazy" /><span>Bronze</span></li>
                     <li><img src="~/img/bb/icons/league-silver.webp" alt="" width="160" height="160" loading="lazy" /><span>Silver</span></li>
@@ -112,14 +121,17 @@
                     <li><img src="~/img/bb/icons/league-diamond.webp" alt="" width="160" height="160" loading="lazy" /><span>Diamond</span></li>
                     <li><img src="~/img/bb/icons/league-champion.webp" alt="" width="160" height="160" loading="lazy" /><span>Champion</span></li>
                 </ol>
+                <button type="button" class="act" data-act>Hit the heart!</button>
             </div>
             <figure class="shot"><img src="~/img/bb/shots/castle.webp" alt="Castle screen: design your castle and duel" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="worlds" id="worlds">
-            <div class="panel">
-                <h2>World after world</h2>
-                <p>Hundreds of levels across many worlds. From the village to the harbor, from the volcano to the glaciers; every world has its own sky, its own ground and its own boss castles.</p>
+        <article class="ch ch-worlds c-sky" data-ch="worlds" id="worlds">
+            <div class="stack">
+                <div class="copy">
+                    <h2 class="flag">One world ends, the next begins!</h2>
+                    <p class="say">Hundreds of levels, many worlds. Keep scrolling: from village windmills to turquoise harbor shores, from the volcano's red sky to the glacier snow.</p>
+                </div>
                 <ul class="worlds" aria-label="Some of the worlds">
                     <li data-world>Village</li><li data-world>Harbor</li><li data-world>Volcano</li><li data-world>Pine Forest</li>
                     <li data-world>Desert Caravan</li><li data-world>Glacier Valley</li><li data-world>Bamboo Garden</li>
@@ -131,8 +143,8 @@
         <article class="ch ch-end" data-ch="download" id="download">
             <div class="end">
                 <img class="end-logo" src="~/img/bb/logo-360.png" alt="Block Boosters" width="360" height="184" loading="lazy" />
-                <h2>Coming to your pocket</h2>
-                <p>Coming to Android and iOS. To hear about the launch first, or for press and partnerships: <a href="mailto:@Options.ContactEmail">@Options.ContactEmail</a></p>
+                <h2>Coming to your pocket!</h2>
+                <p>Landing on Android and iOS. Be the first to hear on launch day: <a href="mailto:@Options.ContactEmail">@Options.ContactEmail</a></p>
                 <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
             </div>
         </article>
@@ -141,18 +153,18 @@
 
 <section class="after daily" id="daily">
     <div class="wrap">
-        <h2>A reason to play every day</h2>
+        <h2>A new excuse every day</h2>
         <ul class="reasons">
-            <li><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Daily reward</b><span>Log in every day and grow your streak. There's a surprise on your birthday, too.</span></div></li>
-            <li><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Events</b><span>Special events for holidays and the new year, with their own levels and rewards.</span></div></li>
-            <li><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Leaderboards</b><span>Climb the weekly and monthly leaderboards and collect your reward when the period ends.</span></div></li>
-            <li><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Friends</b><span>Add friends by code, send gifts and see which level everyone is on.</span></div></li>
+            <li><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Daily reward</b><span>Drop in, grab it, grow your streak. There's a birthday surprise too!</span></div></li>
+            <li><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Events</b><span>Holidays and the new year bring their own levels and rewards.</span></div></li>
+            <li><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Leaderboards</b><span>Put your name on top of the weekly and monthly boards and claim your reward.</span></div></li>
+            <li><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Friends</b><span>Add friends by code, send gifts, see who's on which level.</span></div></li>
         </ul>
     </div>
 </section>
 
 <section class="after gallery-band" id="gallery">
-    <div class="wrap"><h2>Straight from the game</h2></div>
+    <div class="wrap"><h2>Fresh from the game</h2></div>
     <div class="gallery" tabindex="0" role="region" aria-label="Screenshots, scroll sideways">
         <figure class="phone"><img src="~/img/bb/shots/play-forest.webp" alt="A level in the pine forest" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/play-harbor.webp" alt="A table on the beach in the Harbor world" width="405" height="720" loading="lazy" /></figure>
@@ -166,9 +178,9 @@
     <div class="wrap faq-in">
         <h2>Questions</h2>
         <div class="qa">
-            <details><summary>Is Block Boosters free?</summary><p>Yes, it's free to download and play. There are optional in-app purchases and ads; watching rewarded ads is entirely up to you.</p></details>
-            <details><summary>How do you play?</summary><p>You tap a block on the table and the ball flies straight there from your launcher. No dragging, no aiming. The level ends when every block is broken or knocked off the table; finish in fewer shots for more stars.</p></details>
-            <details><summary>Which devices will it run on?</summary><p>It's being made for Android and iOS. Coming soon to Google Play and the App Store.</p></details>
+            <details><summary>Is Block Boosters free?</summary><p>Yes, it's free to download and play. There are optional in-app purchases and ads; watching rewarded ads is entirely your call.</p></details>
+            <details><summary>How do you play?</summary><p>Tap a block on the table and the ball flies straight there from your launcher. No dragging, no aiming. The level ends when every block is broken or knocked off the table; finish in fewer shots for more stars.</p></details>
+            <details><summary>Which devices will it run on?</summary><p>Android and iOS. Coming soon to Google Play and the App Store.</p></details>
             <details><summary>Do I need an internet connection and an account?</summary><p>Yes. Your progress and purchases are stored on the server in your game account, so they're safe even if you switch phones. That's why you need to sign in and be online.</p></details>
             <details><summary>How do lives refill?</summary><p>Lost lives refill on their own over time. If you don't want to wait, there's an unlimited lives booster.</p></details>
             <details><summary>How do I delete my account?</summary><p>The steps are on the <a href="/@lang/legal/delete-account">Account and data deletion</a> page. Which data we process and why is in the <a href="/@lang/legal/privacy">Privacy Policy</a>.</p></details>

@@ -88,7 +88,7 @@ public static class SiteCatalog
         ["tr"] = new(StringComparer.Ordinal)
         {
             ["page.home.title"] = "Block Boosters — Dokun, fırlat, yık!",
-            ["page.home.desc"] = "Block Boosters: masadaki bir bloğa dokun, top oraya uçsun; kuleleri gerçek fizikle yık. Yüzlerce bölüm, birçok dünya, boss kaleleri, atıcılar, güçlendiriciler ve haftalık Kale turnuvaları. Android ve iOS için yakında.",
+            ["page.home.desc"] = "Block Boosters: bir bloğa dokun, top tam oraya uçsun; kuleleri gerçek fizikle yerle bir et! Yüzlerce bölüm, birçok dünya, boss kaleleri, atıcılar, güçlendiriciler ve haftalık Kale turnuvaları. Android ve iOS için yakında.",
             ["page.legal.title"] = "Yasal metinler",
             ["page.legal.desc"] = "Block Boosters gizlilik politikası, kullanım koşulları, KVKK aydınlatma metni, hesap silme ve çerez bilgisi.",
             ["page.privacy.title"] = "Gizlilik Politikası",
@@ -139,7 +139,7 @@ public static class SiteCatalog
         ["en"] = new(StringComparer.Ordinal)
         {
             ["page.home.title"] = "Block Boosters — Tap, launch, smash!",
-            ["page.home.desc"] = "Block Boosters: tap a block on the table and the ball flies right there; topple towers with real physics. Hundreds of levels, many worlds, boss castles, launchers, boosters and weekly Castle tournaments. Coming soon to Android and iOS.",
+            ["page.home.desc"] = "Block Boosters: tap a block and the ball flies right there; bring towers crashing down with real physics! Hundreds of levels, many worlds, boss castles, launchers, boosters and weekly Castle tournaments. Coming soon to Android and iOS.",
             ["page.legal.title"] = "Legal",
             ["page.legal.desc"] = "Block Boosters privacy policy, terms of use, privacy notice under Turkish law, account deletion and cookie information.",
             ["page.privacy.title"] = "Privacy Policy",

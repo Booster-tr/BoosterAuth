@@ -10,11 +10,11 @@
     <partial name="~/Views/Site/_GameJsonLd.cshtml" model="m" />
 }
 
-@* Kaydirmayla anlatilan 3D sahne. Metinler sahnenin ustunde; JS'in kullandigi kisa metinler data-t-* ile. 3D yoksa
-   (WebGL yok / hareket azaltma) her durak normal bir bolum olur ve ekran goruntusu gorunur. *@
-<section class="story" data-story data-kit="@V("/models/kit3.glb")" data-module="@V("/js/story3d.js")"
-         data-t-miss="Masadaki bloklara dokun" data-t-win="Masa temiz!" data-t-boss="Kale yıkıldı!" data-t-armed="Şimdi masaya dokun"
-         data-t-freeze="Bloklar dondu: cam gibi kırılır" data-t-extra="+3 atış">
+@* Kaydirmayla anlatilan 3D sahne. Yazi kutusuz, sahnenin ustunde; her durak kendi renginde ve duzeninde. JS'in kullandigi kisa
+   metinler data-t-* ile. 3D yoksa (WebGL yok / hareket azaltma) her durak normal bir bolum olur ve ekran goruntusu gorunur. *@
+<section class="story" data-story data-kit="@V("/models/kit4.glb")" data-decor="@V("/models/decor4.glb")" data-module="@V("/js/story3d.js")"
+         data-t-miss="Masadaki bloklara dokun!" data-t-win="Masa temiz!" data-t-boss="Kale yıkıldı!" data-t-armed="Yüklendi! Şimdi masaya dokun"
+         data-t-freeze="Dondu! Şimdi her şey cam gibi kırılır" data-t-extra="+3 atış kaptın!">
     <div class="stage" data-stage aria-hidden="true">
         <picture class="poster">
             <source media="(max-aspect-ratio: 1/1)" srcset="/img/bb/poster-tall.webp" />
@@ -28,67 +28,76 @@
     <div class="chapters">
         <article class="ch ch-hero" data-ch="hero" id="top">
             <div class="hero-copy">
-                <h1 class="hero-title"><span>Dokun.</span> <span>Fırlat.</span> <span>Yık.</span></h1>
-                <p class="lead">Masadaki bir bloğa dokun, top oraya uçsun. Kuleleri gerçek fizikle yerle bir et; her yıkılış başka türlü.</p>
+                <h1 class="hero-title"><span>Dokun.</span> <span>Fırlat.</span> <span>Yık!</span></h1>
+                <p class="lead">Masadaki bir bloğa dokun, top tam oraya uçsun. Kule sallansın, cam tuzla buz olsun!</p>
+                <button type="button" class="act" data-try>İlk kuleni yık!</button>
                 <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
             </div>
-            <p class="hint" data-hint><span class="hint-ring"></span>Hadi dene: masadaki bir bloğa dokun</p>
+            <p class="hint" data-hint><span class="hint-ring"></span>Ya da kendin dokun: hangi blok?</p>
             <figure class="shot"><img src="~/img/bb/shots/play-forest.webp" alt="Çam ormanında masanın üstündeki tahta ve cam bloklar, önde sapan" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="how" id="play">
-            <div class="panel">
-                <h2>Nişan yok. Dokunduğun yere gider.</h2>
-                <ol class="steps">
-                    <li><b>Dokun</b><span>Masadaki bir bloğa dokun. Sürüklemek, geri çekmek yok.</span></li>
-                    <li><b>Top uçar</b><span>Atıcı o yöne döner; top dümdüz ve tam hızla dokunduğun yere gider.</span></li>
-                    <li><b>Masayı temizle</b><span>Bütün blokları kır ya da masadan düşür. Ne kadar az atış, o kadar çok yıldız.</span></li>
+        <article class="ch lay-left c-blue" data-ch="how" id="play">
+            <div class="copy">
+                <h2 class="flag">Nişan yok, dert yok!</h2>
+                <p class="say">Sürüklemek yok, ger-bırak yok. Parmağın neredeyse top orada.</p>
+                <ol class="tiles">
+                    <li><b>Dokun</b><span>Bir bloğa dokun.</span></li>
+                    <li><b>Fırlat</b><span>Top dümdüz uçar.</span></li>
+                    <li><b>Temizle</b><span>Masada tek blok kalmasın!</span></li>
                 </ol>
+                <p class="dare">Az atış, çok yıldız. Üçünü birden kapabilir misin?</p><br />
+                <button type="button" class="act" data-act>Hadi, bir atış yap!</button>
             </div>
         </article>
 
-        <article class="ch" data-ch="materials" id="materials">
-            <div class="panel">
-                <h2>Her malzeme başka türlü yıkılır</h2>
-                <p>Cam ve buz tek sağlam vuruşta tuzla buz olur. Tahta, taş ve metal kırılmaz: onları itip masadan düşürmen gerekir.</p>
+        <article class="ch lay-right c-teal" data-ch="materials" id="materials">
+            <div class="copy">
+                <h2 class="flag">Neyi nasıl yıkacaksın?</h2>
+                <p class="say">Cam ve buz tek vuruşta tuzla buz. Tahta, taş ve metal direnir; onları masadan sen iteceksin!</p>
                 <ul class="mats">
-                    <li class="mat-glass"><b>Cam</b><span>Kırılır, parçaları saçılır</span></li>
-                    <li class="mat-ice"><b>Buz</b><span>Kaygan ve kırılgan</span></li>
-                    <li class="mat-wood"><b>Tahta</b><span>Hafif, kütükler yuvarlanır</span></li>
-                    <li class="mat-stone"><b>Taş</b><span>Ağır, sağlam durur</span></li>
-                    <li class="mat-metal"><b>Metal</b><span>En ağırı, ortasından vur</span></li>
+                    <li class="mat-glass"><b>Cam</b>paramparça</li>
+                    <li class="mat-ice"><b>Buz</b>kaygan, kırılgan</li>
+                    <li class="mat-wood"><b>Tahta</b>hafif, yuvarlanır</li>
+                    <li class="mat-stone"><b>Taş</b>ağır, inatçı</li>
+                    <li class="mat-metal"><b>Metal</b>ortasından vur!</li>
                 </ul>
+                <button type="button" class="act" data-act>Camı patlat!</button>
             </div>
             <figure class="shot"><img src="~/img/bb/shots/play-harbor.webp" alt="Liman dünyasında kumsaldaki masada karışık bloklar" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="boosters" id="boosters">
-            <div class="panel">
-                <h2>Güçlendiriciyi seç, sonra dokun</h2>
-                <p>Oyundaki gibi: çubuktan birine dokun, yüklensin; sıradaki dokunuşun onunla olur. Buz ve +top hemen etki eder. Burada da dene.</p>
-                <div class="boosters" role="group" aria-label="Güçlendiriciler">
-                    <button type="button" data-booster="tnt" aria-pressed="false"><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" /><b>TNT</b><span>Vurduğu yerde patlar</span></button>
-                    <button type="button" data-booster="lightning" aria-pressed="false"><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" /><b>Yıldırım</b><span>Bloktan bloğa sıçrar</span></button>
-                    <button type="button" data-booster="giant" aria-pressed="false"><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" /><b>Dev top</b><span>Kocaman ve ağır</span></button>
-                    <button type="button" data-booster="triple" aria-pressed="false"><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" /><b>Üçlü atış</b><span>Bir dokunuş, üç top</span></button>
-                    <button type="button" data-booster="freeze" aria-pressed="false"><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" /><b>Buz</b><span>Her şey cam gibi kırılır</span></button>
-                    <button type="button" data-booster="extra" aria-pressed="false"><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" /><b>+Top</b><span>Ek atış hakkı</span></button>
+        <article class="ch ch-boosters c-purple" data-ch="boosters" id="boosters">
+            <div class="stack">
+                <div class="copy">
+                    <h2 class="flag">Gücü yükle, ortalığı karıştır!</h2>
+                    <p class="say">Aşağıdan bir güç seç, sonra masaya dokun. Hepsi burada çalışıyor; durma, dene!</p>
+                </div>
+                <div class="bar" role="group" aria-label="Güçlendiriciler">
+                    <button type="button" data-booster="tnt" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" /></span><b>TNT</b><span>Bum!</span></button>
+                    <button type="button" data-booster="lightning" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" /></span><b>Yıldırım</b><span>Zincirleme çarpar</span></button>
+                    <button type="button" data-booster="giant" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" /></span><b>Dev top</b><span>Önüne geleni ezer</span></button>
+                    <button type="button" data-booster="triple" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" /></span><b>Üçlü atış</b><span>Bir dokunuş, üç top</span></button>
+                    <button type="button" data-booster="freeze" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" /></span><b>Buz</b><span>Her şeyi dondurur</span></button>
+                    <button type="button" data-booster="extra" aria-pressed="false"><span class="ico"><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" /></span><b>+Top</b><span>Ekstra atış</span></button>
                 </div>
             </div>
             <figure class="shot"><img src="~/img/bb/shots/play-volcano.webp" alt="Volkan dünyasında TNT bloklu bir bölüm" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="obstacles" id="obstacles">
-            <div class="panel">
-                <h2>Dönen engeller, kayan masalar</h2>
-                <p>Engel çubukları kırılmaz: döner ya da gidip gelir, doğru anı bekleyip arasından vurursun. İlerledikçe masalar kayar, döner, yükselir, hatta ters döner; bazı bölümlerde birden çok masa olur.</p>
+        <article class="ch lay-right c-orange" data-ch="obstacles" id="obstacles">
+            <div class="copy">
+                <h2 class="flag">Zamanlama her şey!</h2>
+                <p class="say">Pervane döner, masa kayar. Doğru anı kolla, aradan geçir!</p>
+                <p class="sub">İleride masalar yükselir, ters döner; bazen karşına birden çok masa çıkar.</p>
+                <button type="button" class="act" data-act>Aradan vur!</button>
             </div>
         </article>
 
-        <article class="ch" data-ch="launchers" id="launchers">
-            <div class="panel">
-                <h2>Sapandan Altın Taht'a</h2>
-                <p>Her atıcının atış şekli ve malzemelere karşı avantajı ayrı: mancınık taşta, top metalde daha etkili. En güçlüsü her zaman en doğrusu değil.</p>
+        <article class="ch lay-left c-green" data-ch="launchers" id="launchers">
+            <div class="copy">
+                <h2 class="flag">Atıcını seç, tarzını konuştur</h2>
+                <p class="say">Sapanla başla, mancınıkla taşları devir, topla metali del. Her atıcının bir hüneri var; en güçlüsü her zaman en doğrusu değil.</p>
                 <ul class="shelf">
                     <li><img src="~/img/bb/icons/weapon-sling.webp" alt="" width="160" height="160" loading="lazy" /><b>Sapan</b></li>
                     <li><img src="~/img/bb/icons/weapon-catapult.webp" alt="" width="160" height="160" loading="lazy" /><b>Mancınık</b></li>
@@ -100,11 +109,11 @@
             </div>
         </article>
 
-        <article class="ch" data-ch="castle" id="castle">
-            <div class="panel">
-                <h2>Boss kaleleri ve senin kalen</h2>
-                <p>Dünyaların yolunu boss kaleleri keser: kalp taşını vur, kale çöksün. Kale modunda kendi kaleni blok blok tasarla, gerçek oyuncuların kalelerine saldır.</p>
-                <p>Haftalık turnuvada grubunla yarış, ilk sıralara madalya. Ligde yüksel, madalyalarla yeni blok paketleri aç.</p>
+        <article class="ch lay-left c-red" data-ch="castle" id="castle">
+            <div class="copy">
+                <h2 class="flag">Kalbi vur, kaleyi indir!</h2>
+                <p class="say">Boss kalesinin kalbinde bir taş parlıyor. Tek isabet yeter: koca kale yerle bir!</p>
+                <p class="sub">Sonra kendi kaleni blok blok kur, rakiplerinkini darmadağın et. Haftalık turnuvada grubunu geç, ligde zirveye tırman!</p>
                 <ol class="leagues" aria-label="Ligler, alttan üste">
                     <li><img src="~/img/bb/icons/league-bronze.webp" alt="" width="160" height="160" loading="lazy" /><span>Bronz</span></li>
                     <li><img src="~/img/bb/icons/league-silver.webp" alt="" width="160" height="160" loading="lazy" /><span>Gümüş</span></li>
@@ -112,14 +121,17 @@
                     <li><img src="~/img/bb/icons/league-diamond.webp" alt="" width="160" height="160" loading="lazy" /><span>Elmas</span></li>
                     <li><img src="~/img/bb/icons/league-champion.webp" alt="" width="160" height="160" loading="lazy" /><span>Şampiyon</span></li>
                 </ol>
+                <button type="button" class="act" data-act>Kalbi vur!</button>
             </div>
             <figure class="shot"><img src="~/img/bb/shots/castle.webp" alt="Kale ekranı: kaleni tasarla ve düello" width="405" height="720" loading="lazy" /></figure>
         </article>
 
-        <article class="ch" data-ch="worlds" id="worlds">
-            <div class="panel">
-                <h2>Dünyadan dünyaya</h2>
-                <p>Yüzlerce bölüm, birçok dünya. Köyden limana, volkandan buzullara; her dünyanın kendi göğü, zemini ve boss kaleleri var.</p>
+        <article class="ch ch-worlds c-sky" data-ch="worlds" id="worlds">
+            <div class="stack">
+                <div class="copy">
+                    <h2 class="flag">Bir dünya biter, yenisi başlar!</h2>
+                    <p class="say">Yüzlerce bölüm, birçok dünya. Kaydır ve gez: köyün yel değirmenlerinden limanın turkuaz kıyısına, volkanın kızıl göğünden buzulların karına.</p>
+                </div>
                 <ul class="worlds" aria-label="Dünyalardan örnekler">
                     <li data-world>Köy</li><li data-world>Liman</li><li data-world>Volkan</li><li data-world>Çam Ormanı</li>
                     <li data-world>Çöl Kervanı</li><li data-world>Buzul Vadisi</li><li data-world>Bambu Bahçesi</li>
@@ -131,8 +143,8 @@
         <article class="ch ch-end" data-ch="download" id="download">
             <div class="end">
                 <img class="end-logo" src="~/img/bb/logo-360.png" alt="Block Boosters" width="360" height="184" loading="lazy" />
-                <h2>Yakında cebinde</h2>
-                <p>Android ve iOS'a geliyor. Çıkışı ilk duymak, basın ya da iş birliği için: <a href="mailto:@Options.ContactEmail">@Options.ContactEmail</a></p>
+                <h2>Yakında cebinde!</h2>
+                <p>Android ve iOS'a geliyor. Çıkış günü ilk sen duy: <a href="mailto:@Options.ContactEmail">@Options.ContactEmail</a></p>
                 <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
             </div>
         </article>
@@ -141,18 +153,18 @@
 
 <section class="after daily" id="daily">
     <div class="wrap">
-        <h2>Her gün bir sebep</h2>
+        <h2>Her gün yeni bir bahane</h2>
         <ul class="reasons">
-            <li><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Günlük ödül</b><span>Her gün gir, seriyi büyüt. Doğum gününde de bir sürpriz var.</span></div></li>
-            <li><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Etkinlikler</b><span>Bayramlarda ve yılbaşında kendi bölümleri ve ödülleri olan özel etkinlikler.</span></div></li>
-            <li><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Sıralama</b><span>Haftalık ve aylık sıralamada yüksel, dönem sonunda ödülünü al.</span></div></li>
-            <li><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Arkadaşlar</b><span>Arkadaş koduyla ekle, hediye gönder, kim hangi bölümde gör.</span></div></li>
+            <li><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Günlük ödül</b><span>Gir, kap, seriyi büyüt. Doğum gününde de sürpriz var!</span></div></li>
+            <li><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Etkinlikler</b><span>Bayramda, yılbaşında kendine özel bölümler ve ödüller.</span></div></li>
+            <li><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Sıralama</b><span>Haftalık ve aylık tabloda adını en üste yaz, dönem sonu ödülünü kap.</span></div></li>
+            <li><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Arkadaşlar</b><span>Kodla ekle, hediye yolla, kim hangi bölümde gör.</span></div></li>
         </ul>
     </div>
 </section>
 
 <section class="after gallery-band" id="gallery">
-    <div class="wrap"><h2>Oyundan kareler</h2></div>
+    <div class="wrap"><h2>Oyundan sıcak kareler</h2></div>
     <div class="gallery" tabindex="0" role="region" aria-label="Ekran görüntüleri, yana kaydır">
         <figure class="phone"><img src="~/img/bb/shots/play-forest.webp" alt="Çam ormanında bir bölüm" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/play-harbor.webp" alt="Liman dünyasında kumsaldaki masa" width="405" height="720" loading="lazy" /></figure>
@@ -164,11 +176,11 @@
 
 <section class="after faq" id="faq">
     <div class="wrap faq-in">
-        <h2>Sorular</h2>
+        <h2>Merak edilenler</h2>
         <div class="qa">
-            <details><summary>Block Boosters ücretsiz mi?</summary><p>Evet, ücretsiz indirilip oynanır. İsteğe bağlı uygulama içi satın almalar ve reklamlar vardır; ödüllü reklam izlemek tamamen isteğe bağlıdır.</p></details>
-            <details><summary>Nasıl oynanıyor?</summary><p>Ekranda masadaki bir bloğa dokunursun, top atıcıdan dümdüz oraya uçar. Sürükleyip nişan almak yok. Masadaki bütün blokları kırınca ya da düşürünce bölüm biter; az atışla bitirirsen daha çok yıldız alırsın.</p></details>
-            <details><summary>Hangi cihazlarda oynanacak?</summary><p>Android ve iOS için hazırlanıyor. Google Play ve App Store'da yakında.</p></details>
+            <details><summary>Block Boosters ücretsiz mi?</summary><p>Evet, ücretsiz indirilip oynanır. İsteğe bağlı uygulama içi satın almalar ve reklamlar vardır; ödüllü reklam izlemek tamamen senin seçimin.</p></details>
+            <details><summary>Nasıl oynanıyor?</summary><p>Masadaki bir bloğa dokunursun, top atıcıdan dümdüz oraya uçar. Sürükleyip nişan almak yok. Masadaki bütün blokları kırınca ya da düşürünce bölüm biter; az atışla bitirirsen daha çok yıldız kaparsın.</p></details>
+            <details><summary>Hangi cihazlarda oynanacak?</summary><p>Android ve iOS. Google Play ve App Store'da yakında.</p></details>
             <details><summary>İnternet ve hesap gerekiyor mu?</summary><p>Evet. İlerlemen ve satın aldıkların oyun hesabında, sunucuda saklanır; telefon değiştirsen de kaybolmaz. Bu yüzden giriş yapman ve internete bağlı olman gerekir.</p></details>
             <details><summary>Canlar nasıl doluyor?</summary><p>Kaybettiğin canlar zamanla kendiliğinden dolar. Beklemek istemezsen sınırsız can güçlendiricisi var.</p></details>
             <details><summary>Hesabımı nasıl silerim?</summary><p>Adımlar <a href="/@lang/legal/delete-account">Hesap ve veri silme</a> sayfasında. Hangi verileri neden işlediğimiz <a href="/@lang/legal/privacy">Gizlilik Politikası</a>'nda.</p></details>

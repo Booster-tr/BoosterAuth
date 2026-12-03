@@ -26,12 +26,13 @@ app.UseForwardedHeaders(forwarded);
 
 // Guvenlik basliklari (IdP ile ayni posture): CSP 'self' (satir ici style/script YOK), nosniff, Referrer-Policy.
 // HSTS yalnizca https'te (X-Forwarded-Proto). form-action YOK: iletisim formu kendi adresine POST eder.
+// wasm-unsafe-eval: yalnizca WebAssembly derlemesi (meshopt cozucusu, model sikistirmasi); eval() hala kapali.
 // blob: yalnizca img/connect icin: three.js GLTFLoader GLB icine gomulu dokulari blob URL'den okur (Chrome'da fetch ile).
 app.Use(async (ctx, next) =>
 {
     var h = ctx.Response.Headers;
     h["Content-Security-Policy"] =
-        "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; style-src 'self'; script-src 'self'; " +
+        "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; " +
         "font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
     h["X-Content-Type-Options"] = "nosniff";
     h["Referrer-Policy"] = "strict-origin-when-cross-origin";
