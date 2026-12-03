@@ -87,8 +87,8 @@ public static class SiteCatalog
     {
         ["tr"] = new(StringComparer.Ordinal)
         {
-            ["page.home.title"] = "Block Boosters — Çek, bırak, yık!",
-            ["page.home.desc"] = "Block Boosters: topu fırlat, blok kulelerini gerçek fizikle yık. Yüzlerce bölüm, birçok dünya, boss kaleleri, atıcılar, güçlendiriciler ve haftalık Kale turnuvaları. Android ve iOS için yakında.",
+            ["page.home.title"] = "Block Boosters — Dokun, fırlat, yık!",
+            ["page.home.desc"] = "Block Boosters: masadaki bir bloğa dokun, top oraya uçsun; kuleleri gerçek fizikle yık. Yüzlerce bölüm, birçok dünya, boss kaleleri, atıcılar, güçlendiriciler ve haftalık Kale turnuvaları. Android ve iOS için yakında.",
             ["page.legal.title"] = "Yasal metinler",
             ["page.legal.desc"] = "Block Boosters gizlilik politikası, kullanım koşulları, KVKK aydınlatma metni, hesap silme ve çerez bilgisi.",
             ["page.privacy.title"] = "Gizlilik Politikası",
@@ -112,6 +112,7 @@ public static class SiteCatalog
             ["nav.play"] = "Oynanış",
             ["nav.worlds"] = "Dünyalar",
             ["nav.castle"] = "Kale",
+            ["nav.boosters"] = "Güçlendiriciler",
             ["nav.faq"] = "Sorular",
             ["nav.lang"] = "Dil seçimi",
             ["cta.soon"] = "Yakında",
@@ -119,7 +120,7 @@ public static class SiteCatalog
             ["store.apple"] = "App Store",
             ["store.on"] = "İndir:",
             ["store.soon"] = "Yakında",
-            ["footer.tagline"] = "Çek, bırak, yık. Blokların düştüğü yer.",
+            ["footer.tagline"] = "Dokun, fırlat, yık. Blokların düştüğü yer.",
             ["footer.game"] = "Oyun",
             ["footer.legal"] = "Yasal",
             ["footer.contact"] = "İletişim",
@@ -137,8 +138,8 @@ public static class SiteCatalog
         },
         ["en"] = new(StringComparer.Ordinal)
         {
-            ["page.home.title"] = "Block Boosters — Pull, release, smash!",
-            ["page.home.desc"] = "Block Boosters: launch the ball and topple block towers with real physics. Hundreds of levels, many worlds, boss castles, launchers, boosters and weekly Castle tournaments. Coming soon to Android and iOS.",
+            ["page.home.title"] = "Block Boosters — Tap, launch, smash!",
+            ["page.home.desc"] = "Block Boosters: tap a block on the table and the ball flies right there; topple towers with real physics. Hundreds of levels, many worlds, boss castles, launchers, boosters and weekly Castle tournaments. Coming soon to Android and iOS.",
             ["page.legal.title"] = "Legal",
             ["page.legal.desc"] = "Block Boosters privacy policy, terms of use, privacy notice under Turkish law, account deletion and cookie information.",
             ["page.privacy.title"] = "Privacy Policy",
@@ -162,6 +163,7 @@ public static class SiteCatalog
             ["nav.play"] = "Gameplay",
             ["nav.worlds"] = "Worlds",
             ["nav.castle"] = "Castle",
+            ["nav.boosters"] = "Boosters",
             ["nav.faq"] = "Questions",
             ["nav.lang"] = "Language",
             ["cta.soon"] = "Coming soon",
@@ -169,7 +171,7 @@ public static class SiteCatalog
             ["store.apple"] = "App Store",
             ["store.on"] = "Get it on",
             ["store.soon"] = "Soon",
-            ["footer.tagline"] = "Pull, release, smash. Where blocks come tumbling down.",
+            ["footer.tagline"] = "Tap, launch, smash. Where blocks come tumbling down.",
             ["footer.game"] = "Game",
             ["footer.legal"] = "Legal",
             ["footer.contact"] = "Contact",

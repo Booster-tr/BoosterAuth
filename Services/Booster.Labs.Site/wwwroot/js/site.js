@@ -1,7 +1,8 @@
-/* Block Boosters site — ilerlemeli zenginlestirme. JS kapaliysa site tam calisir. */
+/* Block Boosters site — ilerlemeli zenginlestirme. JS kapaliysa site tam calisir (3D'siz duz sayfa). */
 (function () {
     "use strict";
-    document.documentElement.classList.remove("no-js");
+    var root = document.documentElement;
+    root.classList.remove("no-js");
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Mobil menu
@@ -19,34 +20,54 @@
     }
 
     // Ana sayfada saydam ust bar: kaydirinca zemin kazanir.
+    var story = document.querySelector("[data-story]");
     if (header && document.body.classList.contains("is-home")) {
         var ticking = false;
         var onScroll = function () {
             if (ticking) return;
             ticking = true;
-            requestAnimationFrame(function () { ticking = false; header.classList.toggle("scrolled", window.scrollY > 40); });
+            requestAnimationFrame(function () {
+                ticking = false;
+                // Kahramandan sonra buzlu zemin: sahne ustunden akan paneller menunun arkasinda karismasin.
+                var solid = window.scrollY > 40;
+                header.classList.toggle("scrolled", solid);
+            });
         };
         window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();
     }
 
-    // 3D kahraman sahnesi: yalnizca uygun cihazda, sayfa yuklendikten sonra ertelenerek yuklenir.
-    // Dusuk cihaz / veri tasarrufu / azaltilmis hareket / WebGL yok -> poster gorseli kalir.
-    var hero = document.querySelector("[data-hero]");
-    if (hero) {
-        var nav = navigator, conn = nav.connection || {};
-        var lowEnd = (nav.hardwareConcurrency && nav.hardwareConcurrency < 4) || (nav.deviceMemory && nav.deviceMemory < 3) || conn.saveData;
-        var webgl = (function () {
-            try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
-            catch (e) { return false; }
-        })();
-        if (!reduced && !lowEnd && webgl) {
-            var load = function () {
-                import(hero.getAttribute("data-module")).then(function (m) { return m.start(hero); })
-                    .catch(function (e) { if (window.console) console.warn("3D sahne yuklenemedi", e); });
-            };
-            var later = function () { ("requestIdleCallback" in window) ? requestIdleCallback(load, { timeout: 1500 }) : setTimeout(load, 300); };
-            if (document.readyState === "complete") later(); else window.addEventListener("load", later);
-        }
-    }
+    // Kaydirmali 3D sahne: uygun cihazda, sayfa yuklendikten sonra ertelenerek yuklenir (poster hemen gorunur).
+    // Hareket azaltma / veri tasarrufu / cok zayif cihaz / WebGL yok -> "no-3d": duraklar duz bolum olur.
+    if (!story) return;
+    var nav = navigator, conn = nav.connection || {};
+    var lowEnd = (nav.hardwareConcurrency && nav.hardwareConcurrency < 3) || (nav.deviceMemory && nav.deviceMemory < 2) || conn.saveData;
+    var webgl = (function () {
+        try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
+        catch (e) { return false; }
+    })();
+    var fallback = function (why) {
+        root.classList.remove("has-3d");
+        root.classList.add("no-3d");
+        if (why && window.console) console.warn("3D sahne kapali:", why);
+    };
+    if (reduced || lowEnd || !webgl) { fallback(reduced ? "" : lowEnd ? "dusuk cihaz" : "WebGL yok"); return; }
+    root.classList.add("has-3d");
+
+    var script = function (src) {
+        return new Promise(function (ok, fail) {
+            var s = document.createElement("script");
+            s.src = src; s.onload = ok; s.onerror = fail;
+            document.head.appendChild(s);
+        });
+    };
+    var load = function () {
+        script("/lib/gsap-3.13.0/gsap.min.js")
+            .then(function () { return script("/lib/gsap-3.13.0/ScrollTrigger.min.js"); })
+            .then(function () { window.gsap.registerPlugin(window.ScrollTrigger); return import(story.getAttribute("data-module")); })
+            .then(function (m) { return m.start(story); })
+            .catch(function (e) { fallback(e); });
+    };
+    var later = function () { ("requestIdleCallback" in window) ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 200); };
+    if (document.readyState === "complete") later(); else window.addEventListener("load", later);
 })();
