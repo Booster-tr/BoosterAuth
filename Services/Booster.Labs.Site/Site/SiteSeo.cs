@@ -71,7 +71,7 @@ public static class SiteSeo
     public static IHtmlContent Answer(Faq faq, string lang) => new HtmlString(faq.AnswerHtml.Replace("{home}", $"/{lang}"));
 
     // ---------------------------------------------------------------- JSON-LD
-    private static readonly string[] Screens = ["play-forest", "play-harbor", "play-volcano", "castle", "tournament"];
+    private static readonly string[] Screens = ["play-forest", "play-snow", "play-volcano", "castle"];
 
     // Turkce harfler kacislanmasin (okunur kalsin); <, >, & yine < gibi kacislanir: </script> ile blok kirilamaz.
     private static readonly JsonSerializerOptions Json = new()
