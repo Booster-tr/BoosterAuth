@@ -1,65 +1,100 @@
-/* Block Boosters ana sayfa 3D sahnesi (three.js + cannon-es, yerel kopyalar; CDN yok).
-   Masanin ustunde oyunun gercek blok modelleriyle kurulmus bir yapi; ziyaretci dokununca (bas-cek-birak)
-   ya da kendiliginden birkac saniyede bir top firlar, yapi fizikle yikilir, yikilinca yenisi kurulur.
-   Performans: sahne gorunur degilken render ve fizik durur; piksel orani sinirli; golge tek isik. */
+/* Block Boosters ana sayfa 3D sahnesi (three.js r170 + cannon-es 0.20; yerel kopyalar, CDN yok).
+   Masada logonun "B" harfinden bir blok mozaigi: renkli parlak kupler harfi, oyunun cam kupleri zemini olusturur.
+   Ziyaretci bas-cek-birak ile (ya da sahne kendiliginden) top firlatir; cam kirilir, kupler fizikle devrilir.
+   Sonra parcalar ucarak yerlerine doner ve duvar yeniden kurulur.
+   Isik: RoomEnvironment (IBL) + tek gunes (PCF yumusak golge) + ACES ton eslemesi; masaustunde hafif bloom.
+   Performans: gorunmezken dongu durur, piksel orani sinirli, dongude bellek ayirma yok, mobilde post-process yok. */
 import * as THREE from "/lib/three-0.170.0/three.module.min.js";
 import { GLTFLoader } from "/lib/three-0.170.0/GLTFLoader.js";
+import { RoomEnvironment } from "/lib/three-0.170.0/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "/lib/three-0.170.0/RoundedBoxGeometry.js";
+import { EffectComposer } from "/lib/three-0.170.0/EffectComposer.js";
+import { RenderPass } from "/lib/three-0.170.0/RenderPass.js";
+import { UnrealBloomPass } from "/lib/three-0.170.0/UnrealBloomPass.js";
+import { OutputPass } from "/lib/three-0.170.0/OutputPass.js";
 import * as CANNON from "/lib/cannon-es-0.20.0/cannon-es.js";
 
-const MATS = ["Wood", "Stone", "Glass", "Metal", "Ice", "Tin"];
-// Oyundaki gibi malzemeye gore yogunluk (agirlik) ve kirilma esigi (carpma hizi, m/s). Tas/metal kirilmaz, devrilir.
-const DENSITY = { Wood: 0.7, Stone: 2.2, Glass: 1.1, Metal: 2.6, Ice: 0.9, Tin: 0.45 };
-const BREAK_AT = { Glass: 4.5, Ice: 6, Wood: 13, Tin: 10 };
-const GRAVITY = 20;
+const GRAVITY = 22;
 const TABLE_SCALE = 1.5;
-const SLING_Z = 15; // sapan masanin 15 m onunde (oyunda yapi namludan hep ayni uzaklikta)
+// Logodaki "B" (5x7, ustten alta). X = renkli kup, . = cam kup.
+const LETTER = ["XXXX.", "X...X", "X...X", "XXXX.", "X...X", "X...X", "XXXX."];
+const COLORS = [0xef3b44, 0xffc93c, 0x59b947, 0x2f8cff, 0x8a4fd8, 0xff7a1a]; // logo kupleri
 
 export async function start(hero) {
     const canvas = hero.querySelector("[data-hero-canvas]");
-    const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+    const small = Math.min(window.innerWidth, window.innerHeight) < 700 || window.matchMedia("(pointer: coarse)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: "high-performance" });
+    // ---------------------------------------------------------------- renderer, isik, ortam
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: small, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xd9f3ff, 34, 95); // ufuk = CSS gokyuzunun alt rengi: zemin gokyuzune erir
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+    const HORIZON = new THREE.Color(0xcfeaff);
+    scene.fog = new THREE.Fog(HORIZON, 42, 130);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(room, 0.04).texture; // yumusak studyo yansimasi: parlak kupler canlanir
+    scene.environmentIntensity = 0.55;
+    room.dispose(); pmrem.dispose();
 
-    scene.add(new THREE.HemisphereLight(0xcdeeff, 0x6aa84f, 1.15));
-    const sun = new THREE.DirectionalLight(0xfff1d6, 2.4);
-    sun.position.set(9, 18, 12);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+    scene.add(new THREE.HemisphereLight(0xdff3ff, 0x5c9a46, 0.7));
+    const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
+    sun.position.set(10, 18, 9);
     sun.castShadow = true;
     sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-    Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 14, bottom: -6, near: 1, far: 60 });
-    sun.shadow.bias = -0.0005;
-    sun.shadow.normalBias = 0.02;
+    Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 13, bottom: -5, near: 2, far: 50 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.radius = 4;
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.03;
     scene.add(sun);
 
-    // Zemin + uzak tepeler (isiksiz degil ama dusuk poligon; derinlik hissi icin)
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(160, 48), new THREE.MeshLambertMaterial({ color: 0x86c96f }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-    const hillGeo = new THREE.SphereGeometry(1, 20, 12);
-    [[-30, -62, 20, 5, 0x6fb85c], [10, -78, 30, 7, 0x79c066], [40, -58, 18, 4, 0x5fa64f], [-8, -50, 12, 2.6, 0x8fd07a], [62, -84, 30, 8, 0x84c4a0], [-64, -80, 28, 7, 0x7fbf94]]
-        .forEach(([x, z, r, h, c]) => {
-            const m = new THREE.Mesh(hillGeo, new THREE.MeshLambertMaterial({ color: c }));
-            m.position.set(x, 0, z); m.scale.set(r, h, r * 0.7); scene.add(m);
-        });
+    // Gok kubbesi: dikey gradyan (ton eslemesiz; CSS posterle ayni renkler)
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, fog: false,
+        uniforms: { top: { value: new THREE.Color(0x2e8ef0) }, mid: { value: new THREE.Color(0x7fc4ff) }, bottom: { value: HORIZON } },
+        vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+        fragmentShader: "uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP;" +
+            "void main(){ float h = clamp(vP.y, 0.0, 1.0); vec3 c = mix(bottom, mid, smoothstep(0.0, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.7, h));" +
+            " gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}",
+    }));
+    scene.add(sky);
 
-    // ---------------------------------------------------------------- modeller (oyunun GLB'leri, tek kit)
-    const gltf = await new GLTFLoader().loadAsync("/models/kit.glb");
-    const proto = {};
-    gltf.scene.children.forEach((n) => {
-        n.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-        proto[n.name] = n;
+    // Zemin: cimen dokusu kanvasta uretilir (ag istegi yok)
+    const grassTex = (() => {
+        const c = document.createElement("canvas"); c.width = c.height = 128;
+        const x = c.getContext("2d"); x.fillStyle = "#6dbb52"; x.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.05)" : "rgba(30,80,20,.07)"; x.fillRect(Math.random() * 128, Math.random() * 128, 2, 3); }
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 60);
+        t.anisotropy = 4; return t;
+    })();
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(190, 48), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    const hillGeo = new THREE.SphereGeometry(1, 28, 14);
+    [[-34, -70, 24, 6, 0x63ad4c], [12, -88, 34, 9, 0x6db85a], [44, -64, 20, 5, 0x58a345], [-70, -92, 30, 8, 0x77bf6a], [74, -96, 34, 10, 0x6cb48a]]
+        .forEach(([x, z, r, h, c]) => { const m = new THREE.Mesh(hillGeo, new THREE.MeshStandardMaterial({ color: c, roughness: 1 })); m.position.set(x, 0, z); m.scale.set(r, h, r * 0.6); scene.add(m); });
+
+    // Bulutlar: birkac kure kumesi, yavasca kayar
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.35 });
+    const puffGeo = new THREE.IcosahedronGeometry(1, 3);
+    const clouds = [];
+    [[-44, 15, -70, 1.5], [22, 26, -90, 2.2], [48, 13, -60, 1.3], [-70, 20, -95, 2], [8, 11, -50, 1]].forEach(([x, y, z, s]) => {
+        const g = new THREE.Group();
+        [[0, 0, 0, 2.2], [2.4, -0.4, 0.3, 1.7], [-2.3, -0.5, 0, 1.6], [1, 1.1, -0.2, 1.6], [-0.9, 0.9, 0.4, 1.4]].forEach(([a, b, c, r]) => {
+            const p = new THREE.Mesh(puffGeo, cloudMat); p.position.set(a, b, c); p.scale.setScalar(r); g.add(p);
+        });
+        g.position.set(x, y, z); g.scale.setScalar(s); scene.add(g); clouds.push(g);
     });
 
-    // Bir modeli ortalanmis bir gruba sarar: grubun orijini = sinir kutusunun merkezi (fizik govdesi buraya oturur).
+    // ---------------------------------------------------------------- oyunun modelleri
+    const gltf = await new GLTFLoader().loadAsync("/models/kit.glb");
+    const proto = {};
+    gltf.scene.children.forEach((n) => { n.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); proto[n.name] = n; });
     function centered(name, scale = 1) {
         const src = proto[name].clone();
         src.position.set(0, 0, 0); src.rotation.set(0, 0, 0); src.scale.setScalar(scale);
@@ -69,372 +104,329 @@ export async function start(hero) {
         const g = new THREE.Group(); g.add(src);
         return { obj: g, size };
     }
-
     const table = centered("Table", TABLE_SCALE);
     const tableTop = table.size.y;
-    table.obj.position.set(0, tableTop / 2, 0);
-    scene.add(table.obj);
-    // Atici, oyundaki gibi zeminden yukselen bir tepenin ustunde (tepe modeli dikeyde uzatilir).
-    const mound = centered("Mound", 1.6);
-    mound.obj.scale.y = 5.5; mound.size.y *= 5.5;
-    mound.obj.position.set(0, mound.size.y / 2, SLING_Z);
-    scene.add(mound.obj);
-    const sling = centered("Slingshot", 2.0);
-    sling.obj.position.set(0, mound.size.y + sling.size.y / 2, SLING_Z);
-    scene.add(sling.obj);
-    const pouch = new THREE.Vector3(0, mound.size.y + sling.size.y * 0.86, SLING_Z + 0.05);
+    table.obj.position.set(0, tableTop / 2, 0); scene.add(table.obj);
+    // Atici yok: parmak sapandir. Top kadrajin altindan, izleyicinin bulundugu yerden cikar.
+    const pouch = new THREE.Vector3(0.6, 1.4, 12);
 
     // ---------------------------------------------------------------- fizik
     const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -GRAVITY, 0) });
     world.broadphase = new CANNON.SAPBroadphase(world);
     world.allowSleep = true;
     world.solver.iterations = 14;
-    world.defaultContactMaterial.friction = 0.55;
-    world.defaultContactMaterial.restitution = 0.04;
+    world.defaultContactMaterial.friction = 0.5;
+    world.defaultContactMaterial.restitution = 0.06;
     world.addBody(new CANNON.Body({ type: CANNON.Body.STATIC, shape: new CANNON.Plane(), quaternion: new CANNON.Quaternion().setFromEuler(-Math.PI / 2, 0, 0) }));
     const tw = table.size.x / 2, td = table.size.z / 2;
     const tableBody = new CANNON.Body({ type: CANNON.Body.STATIC });
     tableBody.addShape(new CANNON.Box(new CANNON.Vec3(tw, 0.12, td)), new CANNON.Vec3(0, tableTop - 0.12, 0));
-    tableBody.addShape(new CANNON.Box(new CANNON.Vec3(0.35, (tableTop - 0.24) / 2, 0.35)), new CANNON.Vec3(0, (tableTop - 0.24) / 2, 0));
+    tableBody.addShape(new CANNON.Box(new CANNON.Vec3(0.4, (tableTop - 0.24) / 2, 0.4)), new CANNON.Vec3(0, (tableTop - 0.24) / 2, 0));
     world.addBody(tableBody);
 
-    // ---------------------------------------------------------------- yapilar
-    // put(tur, malzeme, x, altY, z): altY = masa ustunden blok tabanina yukseklik.
-    const L = {
-        castle(put) {
-            const row = ["Wood", "Stone", "Glass", "Stone", "Wood"];
-            [-2, -1, 0, 1, 2].forEach((x, i) => put("Cube", row[i], x, 0));
-            put("Plank", "Wood", 0, 1);
-            put("Cube", "Metal", -1.5, 1.4); put("Cube", "Ice", 0, 1.4); put("Cube", "Metal", 1.5, 1.4);
-            put("Plank", "Stone", 0, 2.4);
-            put("Pillar", "Stone", -1.6, 2.8); put("CylinderShort", "Tin", 0, 2.8); put("Pillar", "Stone", 1.6, 2.8);
-            put("Cube", "Glass", 0, 3.8);
-            put("Plank", "Wood", 0, 4.8);
-            put("Cone", "Wood", -1.5, 5.2); put("Cube", "Metal", 0, 5.2); put("Cone", "Wood", 1.5, 5.2);
-            put("Cone", "Glass", 0, 6.2);
-        },
-        pyramid(put) {
-            const mats = ["Stone", "Wood", "Ice", "Wood", "Glass"];
-            for (let r = 0; r < 5; r++)
-                for (let i = 0; i < 5 - r; i++)
-                    for (const z of [-0.5, 0.5]) put("Cube", mats[r], -2 + r / 2 + i, r, z);
-            put("Cone", "Metal", 0, 5, 0);
-        },
-        towers(put) {
-            for (const x of [-1.9, 1.9]) {
-                put("Cube", "Stone", x, 0); put("Cube", "Wood", x, 1); put("CylinderShort", "Tin", x, 2); put("Cube", "Glass", x, 3);
-                put("Cone", x < 0 ? "Wood" : "Ice", x, 4);
-            }
-            put("Pillar", "Wood", -0.6, 0); put("Pillar", "Wood", 0.6, 0);
-            put("Plank", "Metal", 0, 2);
-            put("Cube", "Ice", -0.5, 2.4); put("Cube", "Glass", 0.5, 2.4);
-            put("Plank", "Wood", 0, 3.4);
-            put("CylinderShort", "Stone", 0, 3.8); put("Cone", "Glass", 0, 4.8);
-        },
-    };
-    const order = ["castle", "pyramid", "towers"];
-    let layoutIndex = 0;
-
-    const blocks = [];
-    const geoCache = {};
-    function shapeFor(kind, size) {
-        if (kind === "CylinderShort") return new CANNON.Cylinder(size.x / 2, size.x / 2, size.y, 14);
-        if (kind === "Cone") return new CANNON.Cylinder(0.06, size.x / 2, size.y, 14);
-        return new CANNON.Box(new CANNON.Vec3(size.x / 2, size.y / 2, size.z / 2));
-    }
-
-    function build() {
-        const items = [];
-        L[order[layoutIndex % order.length]]((kind, mat, x, y, z = 0) => items.push({ kind, mat, x, y, z }));
-        layoutIndex++;
-        items.forEach((it, i) => {
-            const name = `${it.mat}_${it.kind}`;
-            const c = centered(name);
-            geoCache[name] = c.size;
-            const body = new CANNON.Body({
-                mass: DENSITY[it.mat] * c.size.x * c.size.y * c.size.z * (it.kind === "Cone" ? 0.4 : 1),
-                shape: shapeFor(it.kind, c.size),
-                position: new CANNON.Vec3(it.x, tableTop + it.y + c.size.y / 2 + 0.002, it.z),
-                sleepSpeedLimit: 0.12, sleepTimeLimit: 0.5, linearDamping: 0.02, angularDamping: 0.06,
-            });
+    // ---------------------------------------------------------------- "B" duvari
+    const cubeGeo = new RoundedBoxGeometry(0.97, 0.97, 0.97, 4, 0.13);
+    const cubeMats = COLORS.map((c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.18 }));
+    const half = new CANNON.Vec3(0.485, 0.485, 0.485);
+    const pieces = [];
+    const ROWS = LETTER.length, COLS = LETTER[0].length;
+    let colorIndex = 0;
+    for (let r = 0; r < ROWS; r++) {
+        const rowFromTop = LETTER[ROWS - 1 - r];
+        for (let c = 0; c < COLS; c++) {
+            const letter = rowFromTop[c] === "X";
+            let obj;
+            if (letter) { obj = new THREE.Mesh(cubeGeo, cubeMats[colorIndex++ % cubeMats.length]); obj.castShadow = obj.receiveShadow = true; }
+            else { obj = centered("Glass_Cube", 0.97).obj; }
+            const slot = new THREE.Vector3((c - (COLS - 1) / 2) * 1.0, tableTop + 0.5 + r * 1.0, 0);
+            const body = new CANNON.Body({ mass: letter ? 1.3 : 0.8, shape: new CANNON.Box(half), sleepSpeedLimit: 0.15, sleepTimeLimit: 0.4, linearDamping: 0.03, angularDamping: 0.08 });
             body.allowSleep = true;
-            world.addBody(body);
-            body.sleep(); // kurulum boyunca uyusun: animasyon bitince top dokununca uyanir
-            const b = { body, obj: c.obj, mat: it.mat, kind: it.kind, size: c.size, alive: true, born: now + i * 0.045, down: false };
-            c.obj.position.copy(body.position);
-            c.obj.scale.setScalar(0.001);
-            scene.add(c.obj);
-            body.addEventListener("collide", (e) => onHit(b, e));
-            blocks.push(b);
-        });
-        builtAt = now; firstShotAt = 0; clearing = false;
+            const p = { obj, body, slot, glass: !letter, row: r, col: c, alive: true, inWorld: false,
+                from: new THREE.Vector3(), fromQ: new THREE.Quaternion(), delay: 0, fromScale: 1 };
+            body.addEventListener("collide", (e) => onHit(p, e));
+            obj.position.copy(slot);
+            scene.add(obj);
+            pieces.push(p);
+        }
     }
+    const pickList = pieces.map((p) => p.obj);
 
-    // ---------------------------------------------------------------- efektler: kiymik ve toz
-    const shardGeo = new THREE.TetrahedronGeometry(0.2);
+    // ---------------------------------------------------------------- efektler
+    const shardGeo = new THREE.TetrahedronGeometry(0.17);
+    const glassMat = (() => { let m = null; proto["Glass_Cube"].traverse((o) => { if (!m && o.isMesh) m = o.material; }); return m; })();
     const shards = [];
     const dustTex = (() => {
         const c = document.createElement("canvas"); c.width = c.height = 64;
         const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 2, 32, 32, 30);
-        g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
-        x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+        g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
         return new THREE.CanvasTexture(c);
     })();
     const dusts = [];
-    function puff(p, n = 4) {
+    function puff(pos, n) {
         for (let i = 0; i < n; i++) {
-            const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, transparent: true, depthWrite: false, color: 0xf6efe2 }));
-            s.position.set(p.x + (Math.random() - 0.5) * 0.6, p.y + Math.random() * 0.4, p.z + (Math.random() - 0.5) * 0.6);
-            s.userData = { life: 0, max: 0.7 + Math.random() * 0.4, v: new THREE.Vector3((Math.random() - 0.5) * 1.5, 1 + Math.random(), (Math.random() - 0.5) * 1.5) };
+            const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, transparent: true, depthWrite: false, color: 0xf7f1e6 }));
+            s.position.set(pos.x + (Math.random() - 0.5) * 0.6, pos.y + Math.random() * 0.4, pos.z + (Math.random() - 0.5) * 0.6);
+            s.userData = { life: 0, max: 0.6 + Math.random() * 0.4, v: new THREE.Vector3((Math.random() - 0.5) * 1.4, 0.8 + Math.random(), (Math.random() - 0.5) * 1.4) };
             scene.add(s); dusts.push(s);
         }
     }
-    function shatter(b) {
-        const mesh = firstMesh(b.obj);
-        for (let i = 0; i < 9; i++) {
-            const m = new THREE.Mesh(shardGeo, mesh ? mesh.material : undefined);
-            m.castShadow = true;
-            m.position.set(b.body.position.x + (Math.random() - 0.5) * b.size.x, b.body.position.y + (Math.random() - 0.5) * b.size.y, b.body.position.z + (Math.random() - 0.5) * b.size.z);
-            const v = b.body.velocity;
-            m.userData = { life: 0, max: 1.2 + Math.random() * 0.6, v: new THREE.Vector3(v.x * 0.4 + (Math.random() - 0.5) * 6, 3 + Math.random() * 5, v.z * 0.4 + (Math.random() - 0.5) * 6), r: new THREE.Vector3(Math.random() * 9, Math.random() * 9, 0) };
-            m.scale.setScalar(0.6 + Math.random() * 0.8);
+    function shatter(p) {
+        const b = p.body.position;
+        for (let i = 0; i < 10; i++) {
+            const m = new THREE.Mesh(shardGeo, glassMat);
+            m.position.set(b.x + (Math.random() - 0.5) * 0.9, b.y + (Math.random() - 0.5) * 0.9, b.z + (Math.random() - 0.5) * 0.9);
+            const v = p.body.velocity;
+            m.userData = { life: 0, max: 1 + Math.random() * 0.6, v: new THREE.Vector3(v.x * 0.4 + (Math.random() - 0.5) * 6, 2 + Math.random() * 5, v.z * 0.4 + (Math.random() - 0.5) * 6), r: new THREE.Vector2(Math.random() * 10, Math.random() * 10) };
+            m.scale.setScalar(0.6 + Math.random() * 0.9);
             scene.add(m); shards.push(m);
         }
-        puff(b.body.position, 5);
-        shake = Math.min(0.35, shake + 0.12);
+        puff(b, 4);
+        shake = Math.min(0.3, shake + 0.1);
     }
-    function firstMesh(o) { let r = null; o.traverse((c) => { if (!r && c.isMesh) r = c; }); return r; }
-
     const toBreak = new Set();
-    function onHit(b, e) {
-        if (!b.alive) return;
+    function onHit(p, e) {
+        if (phase !== "live" || !p.alive) return;
         const v = Math.abs(e.contact.getImpactVelocityAlongNormal());
-        if (v > 7) { shake = Math.min(0.3, shake + v * 0.006); if (Math.random() < 0.5) puff(b.body.position, 2); }
-        const t = BREAK_AT[b.mat];
-        if (t && v > t && now - b.born > 0.6) toBreak.add(b);
+        if (!hitAt && (e.body.userData === "ball")) hitAt = now;
+        if (v > 7) { shake = Math.min(0.28, shake + v * 0.005); if (Math.random() < 0.4) puff(p.body.position, 2); }
+        if (p.glass && v > 3) toBreak.add(p); // dusen kup alttaki cami da kirar: zincirleme cokus
     }
 
     // ---------------------------------------------------------------- top ve nisan
     const balls = [];
-    const ballR = 0.32;
+    const ballR = 0.42;
     const ballProto = centered("Ball", (ballR * 2) / 0.56);
-    const aimDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }), 16);
-    aimDots.visible = false;
-    scene.add(aimDots);
-    const loaded = centered("Ball", (ballR * 2) / 0.56).obj; // sapandaki top
-    loaded.position.copy(pouch);
-    scene.add(loaded);
+    const aimDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, fog: false }), 18);
+    aimDots.visible = false; aimDots.frustumCulled = false; scene.add(aimDots);
+    const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3(), tmpD = new THREE.Vector3();
 
-    function velocityTo(target) {
-        const d = new THREE.Vector3().subVectors(target, pouch);
-        const horiz = Math.hypot(d.x, d.z);
-        const t = THREE.MathUtils.clamp(horiz / 25, 0.4, 0.8);
-        return new THREE.Vector3(d.x / t, (d.y + 0.5 * GRAVITY * t * t) / t, d.z / t);
+    function velocityTo(target, out) {
+        tmpD.subVectors(target, pouch);
+        const t = THREE.MathUtils.clamp(Math.hypot(tmpD.x, tmpD.z) / 25, 0.4, 0.8);
+        return out.set(tmpD.x / t, (tmpD.y + 0.5 * GRAVITY * t * t) / t, tmpD.z / t);
     }
-    const tmpM = new THREE.Matrix4();
     function showAim(target) {
-        const v = velocityTo(target);
-        const t = Math.hypot(target.x - pouch.x, target.z - pouch.z) / Math.hypot(v.x, v.z);
-        for (let i = 0; i < 16; i++) {
-            const s = (t * (i + 1)) / 18;
-            tmpM.makeTranslation(pouch.x + v.x * s, pouch.y + v.y * s - 0.5 * GRAVITY * s * s, pouch.z + v.z * s);
+        velocityTo(target, tmpV);
+        const t = Math.hypot(target.x - pouch.x, target.z - pouch.z) / Math.hypot(tmpV.x, tmpV.z);
+        for (let i = 0; i < 18; i++) {
+            const s = (t * (i + 1)) / 20;
+            tmpM.makeTranslation(pouch.x + tmpV.x * s, pouch.y + tmpV.y * s - 0.5 * GRAVITY * s * s, pouch.z + tmpV.z * s);
             aimDots.setMatrixAt(i, tmpM);
         }
-        aimDots.instanceMatrix.needsUpdate = true;
-        aimDots.visible = true;
+        aimDots.instanceMatrix.needsUpdate = true; aimDots.visible = true;
     }
-
-    let pull = 0; // 0..1: sapan gerilmesi (gorsel)
     function shoot(target) {
-        aimDots.visible = false;
-        lastShot = now;
-        if (!firstShotAt) firstShotAt = now;
-        const v = velocityTo(target);
-        const body = new CANNON.Body({ mass: 30, shape: new CANNON.Sphere(ballR), position: new CANNON.Vec3(pouch.x, pouch.y, pouch.z), linearDamping: 0.01 });
-        body.velocity.set(v.x, v.y, v.z);
-        body.angularVelocity.set(-8, 0, 0);
+        aimDots.visible = false; lastShot = now;
+        velocityTo(target, tmpV);
+        const body = new CANNON.Body({ mass: 16, shape: new CANNON.Sphere(ballR), position: new CANNON.Vec3(pouch.x, pouch.y, pouch.z), linearDamping: 0.01 });
+        body.userData = "ball";
+        body.velocity.set(tmpV.x, tmpV.y, tmpV.z); body.angularVelocity.set(-8, 0, 0);
         world.addBody(body);
-        const obj = ballProto.obj.clone();
-        scene.add(obj);
+        const obj = ballProto.obj.clone(); scene.add(obj);
         balls.push({ body, obj, born: now });
         if (balls.length > 3) removeBall(balls[0]);
-        pull = 1; loaded.visible = false; reloading = true; reloadAt = now + 0.7;
-        wakeAll(); // kurulumda uyutulan yapi atisla birlikte fizige doner
+        reloading = true; reloadAt = now + 0.6;
+        for (const p of pieces) if (p.inWorld) p.body.wakeUp();
     }
     function removeBall(b) { world.removeBody(b.body); scene.remove(b.obj); balls.splice(balls.indexOf(b), 1); }
 
-    // Hedef: isaretci altindaki blok; yoksa yapinin duzlemi (z=0) masa ustu sinirlarina kirpilir.
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    function targetAt(clientX, clientY) {
+    function targetAt(x, y, out) {
         const r = canvas.getBoundingClientRect();
-        ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+        ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
         ray.setFromCamera(ndc, camera);
-        const hits = ray.intersectObjects(blocks.filter((b) => b.alive).map((b) => b.obj), true);
-        if (hits.length) return hits[0].point;
-        const p = new THREE.Vector3();
-        if (!ray.ray.intersectPlane(plane, p)) return null;
-        p.x = THREE.MathUtils.clamp(p.x, -tw, tw);
-        p.y = THREE.MathUtils.clamp(p.y, tableTop + 0.3, tableTop + 7);
-        return p;
+        const hits = ray.intersectObjects(pickList, true);
+        if (hits.length) return out.copy(hits[0].point);
+        if (!ray.ray.intersectPlane(plane, out)) return null;
+        out.x = THREE.MathUtils.clamp(out.x, -tw, tw);
+        out.y = THREE.MathUtils.clamp(out.y, tableTop + 0.4, tableTop + 7);
+        return out;
     }
 
-    // Etkilesim: bas (nisan gorunur) -> surukle (nisan izler) -> birak (atis). Fare ile gezinirken de nisan gosterilir.
-    // Hero icindeki baglanti/dugmelere tiklama atis yapmaz; dikey kaydirma (touch-action: pan-y) bozulmaz.
-    let pressing = false, pressTarget = null;
-    const isUi = (e) => e.target.closest && e.target.closest("a,button,.stores,.lead,h1,.hero-logo");
+    // Etkilesim: bas (nisan) -> surukle (nisan izler) -> birak (atis). Metin/dugmeler atis yapmaz; dikey kaydirma bozulmaz.
+    let pressing = false, hasTarget = false, userShots = 0;
+    const pressTarget = new THREE.Vector3(), hoverT = new THREE.Vector3();
+    const isUi = (e) => e.target.closest && e.target.closest("a,button,.stores,.hero-title,.hero-lead");
     hero.addEventListener("pointerdown", (e) => {
-        if (isUi(e) || e.button > 0) return;
-        pressing = true; pressTarget = targetAt(e.clientX, e.clientY);
-        if (pressTarget) { showAim(pressTarget); pull = 0.6; }
+        if (isUi(e) || e.button > 0 || phase !== "live") return;
+        pressing = true; hasTarget = !!targetAt(e.clientX, e.clientY, pressTarget);
+        if (hasTarget) showAim(pressTarget);
     });
     hero.addEventListener("pointermove", (e) => {
-        parallax(e.clientX, e.clientY);
-        if (isUi(e)) { if (!pressing) aimDots.visible = false; return; }
-        const t = targetAt(e.clientX, e.clientY);
-        if (pressing) pressTarget = t || pressTarget;
-        if (t && (pressing || e.pointerType === "mouse") && reloadAt < now) showAim(t);
+        parT.set((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
+        if (isUi(e) || phase !== "live") { if (!pressing) aimDots.visible = false; return; }
+        const t = targetAt(e.clientX, e.clientY, hoverT);
+        if (t && pressing) { pressTarget.copy(t); hasTarget = true; }
+        if (t && (pressing || e.pointerType === "mouse") && !reloading) showAim(t);
     });
-    const release = () => {
-        if (!pressing) return;
-        pressing = false;
-        if (pressTarget && reloadAt < now && !clearing) { shoot(pressTarget); hero.classList.add("played"); userShots++; }
-    };
-    hero.addEventListener("pointerup", release);
+    hero.addEventListener("pointerup", () => {
+        if (!pressing) return; pressing = false;
+        if (hasTarget && !reloading && phase === "live") { shoot(pressTarget); hero.classList.add("played"); userShots++; }
+    });
     hero.addEventListener("pointercancel", () => { pressing = false; aimDots.visible = false; });
     hero.addEventListener("pointerleave", () => { if (!pressing) aimDots.visible = false; });
 
-    // Parallax: fare ya da (destekleniyorsa izin istemeden) jiroskop kamerayi hafifce kaydirir.
     const par = new THREE.Vector2(), parT = new THREE.Vector2();
-    function parallax(x, y) { parT.set((x / window.innerWidth - 0.5) * 2, (y / window.innerHeight - 0.5) * 2); }
     window.addEventListener("deviceorientation", (e) => {
         if (e.gamma == null) return;
         parT.set(THREE.MathUtils.clamp(e.gamma / 25, -1, 1), THREE.MathUtils.clamp((e.beta - 45) / 30, -1, 1));
     }, { passive: true });
 
+    // ---------------------------------------------------------------- post-process (yalniz masaustu)
+    let composer = null;
+    if (!small) {
+        const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+        composer = new EffectComposer(renderer, rt);
+        composer.addPass(new RenderPass(scene, camera));
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.18, 0.45, 0.93)); // yalniz parlak vurgular hafifce isir
+        composer.addPass(new OutputPass());
+    }
+
     // ---------------------------------------------------------------- kadraj
-    // Dikey ekranda atici (sapan, tepe, yuklu top) gizli: metnin arkasinda kalip logoya binmesin; top yine oradan cikar.
-    let showLauncher = true, reloading = false;
     const look = new THREE.Vector3(), camBase = new THREE.Vector3();
     function frame() {
-        const w = hero.clientWidth, h = hero.clientHeight;
+        const w = hero.clientWidth, h = hero.clientHeight, a = w / h;
         renderer.setSize(w, h, false);
-        const a = w / h;
+        if (composer) composer.setSize(w, h);
         camera.aspect = a;
         if (a >= 1) {
-            // Genis ekran: yazi solda, yapi sagda. Dar masaustunde kayma azalir.
-            const shift = w > 920 ? -THREE.MathUtils.clamp((a - 0.95) * 4.2, 0, 5) : 0;
-            camera.fov = 38;
-            camBase.set(shift, 8.2, 26); look.set(shift, 4.4, 0);
+            // Genis ekran: yazi solda, duvar sagda; kamera hafif sagdan bakar (kuplerin yanlari gorunsun).
+            const shift = w > 960 ? THREE.MathUtils.clamp((a - 0.95) * 4.6, 0, 5.5) : 0;
+            camera.fov = 36;
+            camBase.set(-shift + 4.2, 6.4, 19.5); look.set(-shift, 4.6, 0);
         } else {
-            // Telefon: yapi ustte, yazi altta (sapan yazinin arkasinda kalir).
-            camera.fov = THREE.MathUtils.clamp(42 / a, 50, 72);
-            camBase.set(0, 9.2, 17.5); look.set(0, -1.6, 0);
+            camera.fov = THREE.MathUtils.clamp(40 / a, 48, 70);
+            camBase.set(2.6, 9.4, 17.5); look.set(0, 0.6, 0);
         }
-        showLauncher = a >= 1;
-        sling.obj.visible = mound.obj.visible = loaded.visible = showLauncher;
         camera.updateProjectionMatrix();
     }
-    new ResizeObserver(frame).observe(hero);
-    frame();
+
+    // ---------------------------------------------------------------- yeniden kurulum (ve ilk kurulum)
+    // Her parca bulundugu yerden (ya da kirildiysa yukaridan) kavisle yerine ucar; satir satir alttan uste.
+    function reassemble(first) {
+        phase = "build"; buildAt = now; hitAt = 0; toBreak.clear();
+        while (balls.length) removeBall(balls[0]);
+        for (const p of pieces) {
+            if (p.inWorld) { world.removeBody(p.body); p.inWorld = false; }
+            if (first || !p.alive) {
+                p.from.set(p.slot.x + (Math.random() - 0.5) * 3, p.slot.y + 7 + Math.random() * 3, p.slot.z + (Math.random() - 0.5) * 2);
+                p.fromQ.setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, 0));
+                p.fromScale = 0.001;
+            } else {
+                p.from.copy(p.obj.position); p.fromQ.copy(p.obj.quaternion); p.fromScale = 1;
+            }
+            p.delay = p.row * 0.09 + p.col * 0.025 + (first ? 0.15 : 0);
+            p.alive = true; p.obj.visible = true;
+        }
+    }
+    const Q0 = new THREE.Quaternion();
+    function stepBuild() {
+        let done = true;
+        for (const p of pieces) {
+            const k = THREE.MathUtils.clamp((now - buildAt - p.delay) / 0.75, 0, 1);
+            if (k < 1) done = false;
+            const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; // ease-in-out
+            p.obj.position.lerpVectors(p.from, p.slot, e);
+            p.obj.position.y += Math.sin(Math.PI * e) * 2.2;
+            p.obj.quaternion.slerpQuaternions(p.fromQ, Q0, e);
+            const s = p.fromScale + (1 - p.fromScale) * Math.min(1, k * 2.2);
+            p.obj.scale.setScalar(Math.max(0.001, s));
+        }
+        if (done) {
+            for (const p of pieces) {
+                p.obj.position.copy(p.slot); p.obj.quaternion.identity(); p.obj.scale.setScalar(1);
+                p.body.position.set(p.slot.x, p.slot.y, p.slot.z); p.body.quaternion.set(0, 0, 0, 1);
+                p.body.velocity.setZero(); p.body.angularVelocity.setZero();
+                world.addBody(p.body); p.inWorld = true; p.body.sleep();
+            }
+            phase = "live"; liveAt = now; shake = Math.max(shake, 0.06);
+        }
+    }
 
     // ---------------------------------------------------------------- dongu
-    let now = 0, builtAt = 0, firstShotAt = 0, lastShot = 0, reloadAt = 0, clearing = false, userShots = 0, shake = 0, autoAimAt = 0, autoTarget = null;
+    let now = 0, phase = "build", buildAt = 0, liveAt = 0, hitAt = 0, lastShot = 0, reloadAt = 0, reloading = false, shake = 0;
+    let autoAt = 0, autoAim = false;
+    const autoTarget = new THREE.Vector3();
     const clock = new THREE.Clock();
-    build();
-
-    function wakeAll() { for (const b of blocks) if (b.alive) b.body.wakeUp(); }
-    function standing() { return blocks.filter((b) => b.alive && !b.down); }
+    frame();
+    new ResizeObserver(frame).observe(hero);
+    reassemble(true);
 
     function tick() {
         const dt = Math.min(clock.getDelta(), 1 / 20);
         now += dt;
-        world.step(1 / 120, dt, 8);
 
-        // kirilmasi gerekenler
-        // Kirilan blogun ustundekiler uyuyorsa havada kalir: kirilma olunca hepsi uyanir.
-        if (toBreak.size) wakeAll();
-        toBreak.forEach((b) => { if (b.alive) { b.alive = false; shatter(b); world.removeBody(b.body); scene.remove(b.obj); } });
-        toBreak.clear();
+        if (phase === "build") stepBuild();
+        else {
+            world.step(1 / 120, dt, 8);
+            if (toBreak.size) {
+                for (const p of pieces) if (p.inWorld) p.body.wakeUp(); // kirilanin ustundekiler havada kalmasin
+                toBreak.forEach((p) => { if (p.alive) { p.alive = false; shatter(p); world.removeBody(p.body); p.inWorld = false; p.obj.visible = false; } });
+                toBreak.clear();
+            }
+            let down = 0;
+            for (const p of pieces) {
+                if (!p.alive) { down++; continue; }
+                p.obj.position.copy(p.body.position); p.obj.quaternion.copy(p.body.quaternion);
+                const q = p.body.position;
+                if (q.y < tableTop - 0.2 || Math.abs(q.x) > tw + 0.2 || Math.abs(q.z) > td + 0.2) down++;
+            }
+            for (const b of balls) { b.obj.position.copy(b.body.position); b.obj.quaternion.copy(b.body.quaternion); }
+            for (let i = balls.length - 1; i >= 0; i--) if (now - balls[i].born > 5 || balls[i].body.position.y < -5) removeBall(balls[i]);
 
-        // bloklar: kurulum animasyonu + govde senkronu + masadan dustu mu
-        for (const b of blocks) {
-            if (!b.alive) continue;
-            const k = THREE.MathUtils.clamp((now - b.born) / 0.35, 0, 1);
-            if (k < 1) {
-                const s = k === 0 ? 0.001 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); // ease-out-back
-                b.obj.scale.setScalar(Math.max(0.001, s));
-            } else if (b.obj.scale.x !== 1 && !clearing) b.obj.scale.setScalar(1);
-            b.obj.position.copy(b.body.position);
-            b.obj.quaternion.copy(b.body.quaternion);
-            const p = b.body.position;
-            b.down = p.y < tableTop - 0.2 || Math.abs(p.x) > tw + 0.2 || Math.abs(p.z) > td + 0.2;
+            // Yikildiysa (ya da vurulduktan bir sure sonra) yeniden kur
+            if (hitAt && ((down >= pieces.length * 0.4 && now - hitAt > 2.4) || now - hitAt > 4.8)) reassemble(false);
+
+            // Demo: kimse atmiyorsa nisan al ve at
+            const idle = now - liveAt > 1.4 && now - lastShot > (userShots ? 6 : 2.4) && !pressing && !hitAt;
+            if (phase === "live" && idle && !autoAim) {
+                const cand = pieces.filter((p) => p.alive && p.row >= 1 && p.row <= 3); // alt-orta: ustu cokup gelsin
+                const p = cand[Math.floor(Math.random() * cand.length)];
+                autoTarget.copy(p.slot); autoAim = true; autoAt = now;
+            }
+            if (autoAim) {
+                if (phase !== "live" || pressing) autoAim = false;
+                else { showAim(autoTarget); if (now - autoAt > 0.8) { autoAim = false; shoot(autoTarget); } }
+            }
         }
-        for (const b of balls) { b.obj.position.copy(b.body.position); b.obj.quaternion.copy(b.body.quaternion); }
-        for (let i = balls.length - 1; i >= 0; i--) if (now - balls[i].born > 6 || balls[i].body.position.y < -5) removeBall(balls[i]);
 
-        // sapan: topu yeniden yukle
-        if (reloading && now > reloadAt) { reloading = false; loaded.visible = showLauncher; pull = 0; }
-        pull = Math.max(0, pull - dt * 3);
-        loaded.position.set(pouch.x, pouch.y - pull * 0.25, pouch.z + pull * 0.6);
-        sling.obj.rotation.x = -pull * 0.08;
+        if (reloading && now > reloadAt) reloading = false;
 
         // efektler
         for (let i = shards.length - 1; i >= 0; i--) {
             const m = shards[i], u = m.userData;
-            u.life += dt; u.v.y -= GRAVITY * dt;
-            m.position.addScaledVector(u.v, dt);
-            if (m.position.y < 0.1) { m.position.y = 0.1; u.v.multiplyScalar(0.4); u.v.y = Math.abs(u.v.y) * 0.3; }
+            u.life += dt; u.v.y -= GRAVITY * dt; m.position.addScaledVector(u.v, dt);
+            if (m.position.y < 0.08) { m.position.y = 0.08; u.v.multiplyScalar(0.35); u.v.y = Math.abs(u.v.y) * 0.3; }
             m.rotation.x += u.r.x * dt; m.rotation.y += u.r.y * dt;
-            if (u.life > u.max) { m.scale.multiplyScalar(0.85); if (m.scale.x < 0.05) { scene.remove(m); shards.splice(i, 1); } }
+            if (u.life > u.max) { m.scale.multiplyScalar(0.86); if (m.scale.x < 0.05) { scene.remove(m); shards.splice(i, 1); } }
         }
         for (let i = dusts.length - 1; i >= 0; i--) {
             const s = dusts[i], u = s.userData;
             u.life += dt; s.position.addScaledVector(u.v, dt);
-            const k = u.life / u.max; s.scale.setScalar(0.6 + k * 1.6); s.material.opacity = 0.8 * (1 - k);
+            const k = u.life / u.max; s.scale.setScalar(0.5 + k * 1.6); s.material.opacity = 0.8 * (1 - k);
             if (k >= 1) { scene.remove(s); s.material.dispose(); dusts.splice(i, 1); }
         }
+        for (let i = 0; i < clouds.length; i++) { const g = clouds[i]; g.position.x += dt * (0.6 + i * 0.15); if (g.position.x > 110) g.position.x = -110; }
 
-        // demo dongusu: kimse atmiyorsa kendiliginden nisan al ve at; yapi yikilinca yenisini kur
-        const left = standing();
-        const total = blocks.filter((b) => b.alive || b.down).length || 1;
-        const ready = now - builtAt > 1.2 + blocks.length * 0.045;
-        if (!clearing && ready && (left.length <= total * 0.15 || (firstShotAt && now - firstShotAt > 16))) {
-            clearing = true; clearAt = now + 1.8;
-        }
-        if (clearing && now > clearAt) {
-            const k = THREE.MathUtils.clamp((now - clearAt) / 0.35, 0, 1);
-            blocks.forEach((b) => { if (b.alive) b.obj.scale.setScalar(Math.max(0.001, 1 - k)); });
-            if (k >= 1) {
-                blocks.forEach((b) => { if (b.alive) { world.removeBody(b.body); scene.remove(b.obj); } });
-                blocks.length = 0;
-                build();
-            }
-        }
-        if (!clearing && ready && !pressing && now - lastShot > (userShots ? 5 : 2.6) && left.length) {
-            if (!autoTarget) {
-                const pick = left.filter((b) => b.body.position.y > tableTop + 0.6);
-                const b = (pick.length ? pick : left)[Math.floor(Math.random() * (pick.length || left.length))];
-                autoTarget = new THREE.Vector3(b.body.position.x, b.body.position.y, b.body.position.z);
-                autoAimAt = now; pull = 0.7;
-            }
-            showAim(autoTarget);
-            if (now - autoAimAt > 0.7) { shoot(autoTarget); autoTarget = null; }
-        }
-
-        // kamera: parallax + sarsinti
+        // kamera: parallax + kaydirmaya bagli hafif yukselme (2.5D) + sarsinti
         par.lerp(parT, 0.05);
         shake *= 0.9;
-        camera.position.set(camBase.x + par.x * 0.9 + (Math.random() - 0.5) * shake, camBase.y - par.y * 0.5 + (Math.random() - 0.5) * shake, camBase.z);
-        camera.lookAt(look);
-        renderer.render(scene, camera);
+        const sp = THREE.MathUtils.clamp(window.scrollY / Math.max(1, hero.clientHeight), 0, 1);
+        camera.position.set(
+            camBase.x + par.x * 0.9 + (Math.random() - 0.5) * shake,
+            camBase.y - par.y * 0.45 + sp * 3.5 + (Math.random() - 0.5) * shake,
+            camBase.z + sp * 5);
+        tmpV.copy(look); tmpV.y -= sp * 1.2;
+        camera.lookAt(tmpV);
+        if (composer) composer.render(dt); else renderer.render(scene, camera);
     }
-    let clearAt = 0;
 
     // Gorunur degilken (kaydirildi / sekme arkada) dongu tamamen durur.
     let visible = true;
     const run = () => renderer.setAnimationLoop(visible && document.visibilityState === "visible" ? tick : null);
-    new IntersectionObserver((en) => { visible = en[0].isIntersecting; clock.getDelta(); run(); }, { threshold: 0.02 }).observe(hero);
+    new IntersectionObserver((en) => { visible = en[0].isIntersecting; clock.getDelta(); run(); }, { threshold: 0.01 }).observe(hero);
     document.addEventListener("visibilitychange", () => { clock.getDelta(); run(); });
+    renderer.compile(scene, camera); // ilk karede golgelendirici derleme takilmasi olmasin
     run();
     requestAnimationFrame(() => hero.classList.add("is-3d"));
 }

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-	<!-- Boosters Labs kurumsal tanitim sitesi (www.boosterslabs.com). Salt tanitim: veritabani, kimlik dogrulama,
+	<!-- Block Boosters oyununun tanitim sitesi (www.boosterslabs.com). Salt tanitim: veritabani, kimlik dogrulama,
 	     admin YOK. Sayfalar sunucuda uretilir (SEO). Diger servislerle ayni ortak Dockerfile ile GHCR'a gider. -->
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>

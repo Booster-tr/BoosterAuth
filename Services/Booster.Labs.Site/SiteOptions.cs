@@ -26,7 +26,7 @@ public sealed class StoreLinks
 
 public sealed class LegalInfo
 {
-    /// <summary>Veri sorumlusu: sahis gelistirici (sirket yok; "Boosters Labs" marka adi).</summary>
+    /// <summary>Veri sorumlusu: sahis gelistirici (sirket yok).</summary>
     public string ControllerName { get; set; } = "[[VERI_SORUMLUSU_AD_SOYAD]]";
     public string Address { get; set; } = "[[ADRES]]";
     public string Email { get; set; } = "[[ILETISIM_EPOSTA]]";

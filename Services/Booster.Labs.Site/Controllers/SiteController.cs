@@ -6,7 +6,7 @@ namespace Booster.Labs.Site.Controllers;
 
 /// <summary>
 /// Tanitim sitesi (dil basina: /tr, /en ...). Ana sayfa Block Boosters; sozlesmeler /{dil}/legal/*;
-/// kurumsal sayfalar /{dil}/about, /products, /products/boosters-auth, /games, /contact. Sayfalar sunucuda uretilir (SEO).
+/// eski kurumsal adresler ana sayfaya 301 (SiteCatalog.Moved). Sayfalar sunucuda uretilir (SEO).
 /// </summary>
 public sealed class SiteController(SiteOptions options, ICompositeViewEngine views) : Controller
 {

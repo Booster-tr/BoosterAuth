@@ -1,4 +1,5 @@
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Fv
+@inject SiteOptions Options
 @{
     var m = (SitePageModel)Model!; var lang = m.Lang;
     var hero3d = Fv.AddFileVersionToPath(Context.Request.PathBase, "/js/hero3d.js");
@@ -7,202 +8,131 @@
     <partial name="~/Views/Site/_GameJsonLd.cshtml" model="m" />
 }
 
-<section class="bb-hero" id="top" data-hero data-module="@hero3d">
-    <div class="sky" aria-hidden="true">
-        <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span>
-    </div>
+<section class="hero" id="top" data-hero data-module="@hero3d">
     <div class="hero-poster" aria-hidden="true"></div>
     <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
     <div class="wrap hero-in">
-        <div class="hero-copy">
-            <img class="hero-logo" src="~/img/bb/logo.webp" alt="Block Boosters" width="720" height="369" fetchpriority="high" />
-            <h1>Çek, bırak, <span class="pop">yık!</span></h1>
-            <p class="lead">
-                Topu fırlat, kuleleri gerçek fizikle yerle bir et. 7 dünya, 700 bölüm, boss kaleleri,
-                10 atıcı ve haftalık Kale turnuvaları seni bekliyor.
-            </p>
-            <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
-            <p class="hero-hint" data-hero-hint>Sahneye dokun: top fırlasın, kule yıkılsın!</p>
-        </div>
+        <h1 class="hero-title"><span>Çek.</span> <span>Bırak.</span> <span>Yık.</span></h1>
+        <p class="hero-lead">Topu fırlat, blok kulelerini gerçek fizikle yerle bir et. Her yıkılış farklı, her atış senin.</p>
+        <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
+        <p class="hero-hint" data-hero-hint>Sahneye dokun ve çekip bırak</p>
     </div>
-    <a class="scroll-cue" href="#play" aria-label="Aşağı kaydır"><span></span></a>
 </section>
 
-<section class="sec sec-play" id="play">
-    <div class="floaters" aria-hidden="true">
-        <img class="floaty f1" data-depth="0.25" src="~/img/bb/icons/booster-tnt.webp" alt="" width="80" height="80" loading="lazy" />
-        <img class="floaty f2" data-depth="-0.18" src="~/img/bb/icons/star-on.webp" alt="" width="64" height="64" loading="lazy" />
-    </div>
-    <div class="wrap split-2">
+<section class="band play" id="play">
+    <div class="wrap play-in">
         <div>
-            <span class="kicker reveal">Nasıl oynanır</span>
-            <h2 class="reveal reveal-d1">Üç hareket, sonsuz yıkım</h2>
-            <ol class="steps">
-                <li class="step reveal"><b>1</b><div><h3>Çek</h3><p>Ekrana bas ve geri çek. Noktalı nişan eğrisi topun nereye uçacağını gösterir.</p></div></li>
-                <li class="step reveal reveal-d1"><b>2</b><div><h3>Bırak</h3><p>Parmağını kaldır; top eğik bir yayla fırlar. Açıyı ve gücü sen seçersin.</p></div></li>
-                <li class="step reveal reveal-d2"><b>3</b><div><h3>Yık</h3><p>Masadaki bütün blokları kır ya da aşağı düşür. Ne kadar az atış, o kadar çok yıldız!</p></div></li>
+            <h2>Parmağın sapan, ekran sahne</h2>
+            <ol class="aim-steps">
+                <li><b>Çek</b><span>Ekrana bas ve geri çek. Noktalı nişan çizgisi topun nereye uçacağını gösterir.</span></li>
+                <li><b>Bırak</b><span>Parmağını kaldır; top eğik bir yayla fırlar. Açıyı ve gücü sen seçersin.</span></li>
+                <li><b>Yık</b><span>Masadaki bütün blokları kır ya da aşağı düşür. Ne kadar az atış, o kadar çok yıldız.</span></li>
             </ol>
-            <p class="note-soft reveal">Tahta, taş, cam, metal, buz ve teneke: her malzemenin ağırlığı ve kırılganlığı farklı. Kayan ve dönen masalar, engel çubukları ve her 25 bölümde bir boss seni zorlar.</p>
+            <p class="aside">Tahta, taş, cam, metal, buz, teneke: her malzeme başka türlü kırılır, başka türlü devrilir. Kayan ve dönen masalar, engeller ve boss kaleleri işi zorlaştırır.</p>
         </div>
-        <div class="phone-stage reveal reveal-d1">
-            <figure class="phone tilt" data-tilt><img src="~/img/bb/shots/play-forest.webp" alt="Çam ormanında masanın üstündeki bloklara sapanla nişan alınan bir bölüm" width="405" height="720" loading="lazy" /></figure>
-            <figure class="phone phone-back" aria-hidden="true"><img src="~/img/bb/shots/play-snow.webp" alt="" width="405" height="720" loading="lazy" /></figure>
-        </div>
+        <figure class="phone"><img src="~/img/bb/shots/play-forest.webp" alt="Çam ormanında masanın üstündeki bloklara nişan alınan bir bölüm" width="405" height="720" loading="lazy" /></figure>
     </div>
+</section>
+
+<section class="band worlds" id="worlds">
     <div class="wrap">
-        <ul class="stats-row">
-            <li class="reveal"><b>7</b><span>dünya</span></li>
-            <li class="reveal reveal-d1"><b>700</b><span>bölüm</span></li>
-            <li class="reveal reveal-d2"><b>28</b><span>boss kalesi</span></li>
-            <li class="reveal reveal-d3"><b>10</b><span>atıcı</span></li>
+        <h2>Her dünya başka bir manzara</h2>
+        <p class="sub">Yüzlerce bölüm, birçok dünya. Her dünyanın sonunda bir boss kalesi bekler; kalbini kır, yeni dünyanın kapısı açılsın.</p>
+    </div>
+    <ul class="postcards" tabindex="0" aria-label="Dünyalardan örnekler">
+        <li><img src="~/img/bb/worlds/w1.webp" alt="" width="480" height="353" loading="lazy" /><b>Köy</b></li>
+        <li><img src="~/img/bb/worlds/w2.webp" alt="" width="480" height="353" loading="lazy" /><b>Liman</b></li>
+        <li><img src="~/img/bb/worlds/w3.webp" alt="" width="480" height="353" loading="lazy" /><b>Volkan</b></li>
+        <li><img src="~/img/bb/worlds/w5.webp" alt="" width="480" height="353" loading="lazy" /><b>Çöl Kervanı</b></li>
+        <li><img src="~/img/bb/worlds/w6.webp" alt="" width="480" height="353" loading="lazy" /><b>Buzul Vadisi</b></li>
+        <li class="more"><b>Ve dahası yolda</b><span>Yeni dünyalar ve etkinlik bölümleri zamanla eklenir.</span></li>
+    </ul>
+</section>
+
+<section class="band arsenal" id="arsenal">
+    <div class="wrap">
+        <h2>Sapandan Altın Taht'a, atıcını seç</h2>
+        <p class="sub">Her atıcının atış şekli ve malzemelere karşı avantajı farklı. En güçlüsü her zaman en doğrusu değil.</p>
+        <ul class="shelf">
+            <li><img src="~/img/bb/icons/weapon-sling.webp" alt="" width="160" height="160" loading="lazy" /><b>Sapan</b></li>
+            <li><img src="~/img/bb/icons/weapon-catapult.webp" alt="" width="160" height="160" loading="lazy" /><b>Mancınık</b></li>
+            <li><img src="~/img/bb/icons/weapon-cannon.webp" alt="" width="160" height="160" loading="lazy" /><b>Top</b></li>
+            <li><img src="~/img/bb/icons/weapon-pirate-cannon.webp" alt="" width="160" height="160" loading="lazy" /><b>Korsan Topu</b></li>
+            <li><img src="~/img/bb/icons/weapon-dragon-mouth.webp" alt="" width="160" height="160" loading="lazy" /><b>Ejder Ağzı</b></li>
+            <li><img src="~/img/bb/icons/weapon-golden-throne.webp" alt="" width="160" height="160" loading="lazy" /><b>Altın Taht</b></li>
+        </ul>
+        <p class="shelf-note">…ve daha fazlası.</p>
+
+        <h3>Güçlendiriciler</h3>
+        <ul class="boosts">
+            <li><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" loading="lazy" /><span><b>TNT</b> Çek, fırlat, bum.</span></li>
+            <li><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Yıldırım</b> Bloktan bloğa sıçrar.</span></li>
+            <li><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Üçlü atış</b> Tek atışta üç top.</span></li>
+            <li><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Dev top</b> Sıradaki atış kocaman.</span></li>
+            <li><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Buz</b> Bloklar cam gibi kırılır.</span></li>
+            <li><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" loading="lazy" /><span><b>+Top</b> Ek atış hakkı.</span></li>
         </ul>
     </div>
 </section>
 
-<section class="sec sec-worlds" id="worlds">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Dünyalar</span>
-            <h2 class="reveal reveal-d1">Köyden buzullara, 7 dünya</h2>
-            <p class="lead reveal reveal-d2">Her dünyada 100 bölüm ve her 25 bölümde bir boss. 100. bölümde büyük boss'un kalp taşını kır, yeni dünyanın kapısı açılsın.</p>
-        </div>
-        <ul class="worlds">
-            <li class="world reveal" data-tilt><img src="~/img/bb/worlds/w1.webp" alt="" width="480" height="353" loading="lazy" /><div><small>Dünya 1</small><h3>Köy</h3></div></li>
-            <li class="world reveal reveal-d1" data-tilt><img src="~/img/bb/worlds/w2.webp" alt="" width="480" height="353" loading="lazy" /><div><small>Dünya 2</small><h3>Liman</h3></div></li>
-            <li class="world reveal reveal-d2" data-tilt><img src="~/img/bb/worlds/w3.webp" alt="" width="480" height="353" loading="lazy" /><div><small>Dünya 3</small><h3>Volkan</h3></div></li>
-            <li class="world reveal reveal-d3" data-tilt><img src="~/img/bb/worlds/w4.webp" alt="" width="480" height="353" loading="lazy" /><div><small>Dünya 4</small><h3>Çam Ormanı</h3></div></li>
-            <li class="world reveal" data-tilt><img src="~/img/bb/worlds/w5.webp" alt="" width="480" height="353" loading="lazy" /><div><small>Dünya 5</small><h3>Çöl Kervanı</h3></div></li>
-            <li class="world reveal reveal-d1" data-tilt><img src="~/img/bb/worlds/w6.webp" alt="" width="480" height="353" loading="lazy" /><div><small>Dünya 6</small><h3>Buzul Vadisi</h3></div></li>
-            <li class="world reveal reveal-d2" data-tilt><img src="~/img/bb/worlds/w7.webp" alt="" width="480" height="353" loading="lazy" /><div><small>Dünya 7</small><h3>Bambu Bahçesi</h3></div></li>
-        </ul>
-    </div>
-</section>
-
-<section class="sec sec-launchers" id="launchers">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Atıcılar</span>
-            <h2 class="reveal reveal-d1">Sapandan Altın Taht'a 10 atıcı</h2>
-            <p class="lead reveal reveal-d2">Her atıcının atış şekli ve malzemelere karşı avantajı farklı. En güçlüsü her zaman en doğrusu değil: bölüme göre seç.</p>
-        </div>
-        <ul class="launchers">
-            <li class="launcher reveal" data-tilt><img src="~/img/bb/icons/weapon-sling.webp" alt="" width="160" height="160" loading="lazy" /><h3>Sapan</h3><p>Herkesin ilk silahı: çek, bırak, yık!</p></li>
-            <li class="launcher reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Mancınık</h3><p>Ağır atış: ahşabı paramparça eder.</p></li>
-            <li class="launcher reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-cannon.webp" alt="" width="160" height="160" loading="lazy" /><h3>Top</h3><p>En sert darbe: kuleleri tek atışta devir.</p></li>
-            <li class="launcher premium reveal" data-tilt><img src="~/img/bb/icons/weapon-ballista.webp" alt="" width="160" height="160" loading="lazy" /><h3>Dev Yay</h3><p>Bölüm başına +1 atış.</p></li>
-            <li class="launcher premium reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-pirate-cannon.webp" alt="" width="160" height="160" loading="lazy" /><h3>Korsan Topu</h3><p>Her atış %5 daha sert.</p></li>
-            <li class="launcher premium reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-ice-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Buz Mancınığı</h3><p>+1 atış ve %3 güç.</p></li>
-            <li class="launcher premium reveal" data-tilt><img src="~/img/bb/icons/weapon-robot-arm.webp" alt="" width="160" height="160" loading="lazy" /><h3>Robot Kol</h3><p>Her atış %6 daha sert.</p></li>
-            <li class="launcher premium reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-dragon-mouth.webp" alt="" width="160" height="160" loading="lazy" /><h3>Ejder Ağzı</h3><p>Bölüm başına +2 atış.</p></li>
-            <li class="launcher premium reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-titan-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Titan Mancınığı</h3><p>%8 güç ve +1 atış.</p></li>
-            <li class="launcher premium reveal reveal-d3" data-tilt><img src="~/img/bb/icons/weapon-golden-throne.webp" alt="" width="160" height="160" loading="lazy" /><h3>Altın Taht</h3><p>+%10 altın ve +1 atış.</p></li>
-        </ul>
-        <p class="center note-soft reveal">Yıldızlı kartlar premium atıcılardır; bir kez alınır, yükseltme gerekmez.</p>
-    </div>
-</section>
-
-<section class="sec sec-boosters" id="boosters">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Güçlendiriciler</span>
-            <h2 class="reveal reveal-d1">Zor bölümde gizli silahın</h2>
-            <p class="lead reveal reveal-d2">Bölümden önce seç, oyunda istediğin anda dokun.</p>
-        </div>
-        <ul class="boosters">
-            <li class="booster reveal"><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>+Top</h3><p>Ek atış hakkı.</p></div></li>
-            <li class="booster reveal reveal-d1"><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Dev top</h3><p>Sıradaki atış dev bir topla.</p></div></li>
-            <li class="booster reveal reveal-d2"><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>TNT</h3><p>Çek, fırlat, BUM! Dev patlama.</p></div></li>
-            <li class="booster reveal"><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Yıldırım</h3><p>Bloktan bloğa sıçrayan şimşek.</p></div></li>
-            <li class="booster reveal reveal-d1"><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Üçlü atış</h3><p>Tek atışta üç top birden.</p></div></li>
-            <li class="booster reveal reveal-d2"><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Buz</h3><p>Bloklar buz keser, cam gibi kırılır.</p></div></li>
-        </ul>
-    </div>
-</section>
-
-<section class="sec sec-castle" id="castle">
-    <div class="wrap split-2">
-        <div class="phone-stage reveal">
-            <figure class="phone tilt" data-tilt><img src="~/img/bb/shots/castle.webp" alt="Kale ekranı: kendi kaleni tasarla ve düelloya katıl" width="405" height="720" loading="lazy" /></figure>
-            <figure class="phone phone-back" aria-hidden="true"><img src="~/img/bb/shots/tournament.webp" alt="" width="405" height="720" loading="lazy" /></figure>
-        </div>
+<section class="band castle" id="castle">
+    <div class="wrap castle-in">
+        <figure class="phone"><img src="~/img/bb/shots/castle.webp" alt="Kale ekranı: kendi kaleni tasarla ve düelloya katıl" width="405" height="720" loading="lazy" /></figure>
         <div>
-            <span class="kicker reveal">Kale · Turnuva · Ligler</span>
-            <h2 class="reveal reveal-d1">Kaleni kur, rakibininkini yık</h2>
-            <ul class="ticks-bb">
-                <li class="reveal"><b>Kaleni tasarla:</b> bloklarını masaya diz, kendi kaleni kur.</li>
-                <li class="reveal reveal-d1"><b>Düello:</b> gerçek oyuncuların kalelerine saldır, düşen her blok puan getirir.</li>
-                <li class="reveal reveal-d2"><b>Haftalık turnuva:</b> 30 kişilik gruplar, pazar 12:00'de (TSİ) biter. İlk üçe madalya!</li>
-                <li class="reveal reveal-d3"><b>Ligler:</b> yüksel ya da ligini koru; madalyalarla yeni blok paketleri aç.</li>
-            </ul>
-            <ul class="leagues reveal" aria-label="Ligler">
+            <h2>Kaleni kur, başkasınınkini yık</h2>
+            <p>Bloklarını masaya dizip kendi kaleni tasarla. Düelloda gerçek oyuncuların kalelerine saldır; düşen her blok puan getirir.</p>
+            <p>Haftalık turnuvada grubunla yarış, ilk sıralara madalya. Ligde yüksel, madalyalarla yeni blok paketleri aç.</p>
+            <ol class="podium" aria-label="Ligler, alttan üste">
                 <li><img src="~/img/bb/icons/league-bronze.webp" alt="" width="160" height="160" loading="lazy" /><span>Bronz</span></li>
                 <li><img src="~/img/bb/icons/league-silver.webp" alt="" width="160" height="160" loading="lazy" /><span>Gümüş</span></li>
                 <li><img src="~/img/bb/icons/league-gold.webp" alt="" width="160" height="160" loading="lazy" /><span>Altın</span></li>
                 <li><img src="~/img/bb/icons/league-diamond.webp" alt="" width="160" height="160" loading="lazy" /><span>Elmas</span></li>
                 <li><img src="~/img/bb/icons/league-champion.webp" alt="" width="160" height="160" loading="lazy" /><span>Şampiyon</span></li>
-            </ul>
+            </ol>
         </div>
     </div>
 </section>
 
-<section class="sec sec-events" id="events">
+<section class="band daily" id="daily">
     <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Etkinlikler ve sıralama</span>
-            <h2 class="reveal reveal-d1">Her gün yeni bir sebep</h2>
-        </div>
-        <ul class="cards-bb">
-            <li class="card-bb reveal" data-tilt><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><h3>Özel gün etkinlikleri</h3><p>Yılbaşı gibi özel günlerde kendi bölümleri ve ödülleri olan etkinlik dünyaları.</p></li>
-            <li class="card-bb reveal reveal-d1" data-tilt><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><h3>Günlük ödül</h3><p>Her gün gir, seriyi büyüt, ödülleri topla. Doğum gününde sürpriz hediye!</p></li>
-            <li class="card-bb reveal reveal-d2" data-tilt><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><h3>Sıralama</h3><p>Yıldızlarını topla, sıralamada yüksel, dönem sonunda ödülünü al.</p></li>
-            <li class="card-bb reveal reveal-d3" data-tilt><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><h3>Arkadaşlar</h3><p>Arkadaş koduyla ekle, hediye gönder, kimin hangi bölümde olduğunu gör.</p></li>
+        <h2>Her gün bir sebep</h2>
+        <ul class="reasons">
+            <li><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Günlük ödül</b><span>Her gün gir, seriyi büyüt. Doğum gününde de bir sürpriz var.</span></div></li>
+            <li><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Özel gün etkinlikleri</b><span>Bayramlarda ve yılbaşında kendi bölümleri ve ödülleri olan etkinlikler.</span></div></li>
+            <li><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Sıralama</b><span>Yıldızlarını topla, sıralamada yüksel, dönem sonunda ödülünü al.</span></div></li>
+            <li><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Arkadaşlar</b><span>Arkadaş koduyla ekle, hediye gönder, kim hangi bölümde gör.</span></div></li>
         </ul>
     </div>
 </section>
 
-<section class="sec sec-gallery" id="gallery">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Ekran görüntüleri</span>
-            <h2 class="reveal reveal-d1">Oyundan kareler</h2>
-        </div>
-    </div>
-    <div class="gallery" tabindex="0" role="region" aria-label="Ekran görüntüleri (yana kaydır)">
+<section class="band gallery-band" id="gallery">
+    <div class="wrap"><h2>Oyundan kareler</h2></div>
+    <div class="gallery" tabindex="0" role="region" aria-label="Ekran görüntüleri, yana kaydır">
         <figure class="phone"><img src="~/img/bb/shots/play-harbor.webp" alt="Liman dünyasında kumsaldaki masa" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/play-volcano.webp" alt="Volkan dünyasında TNT taşlı bölüm" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/play-snow.webp" alt="Karlı bir etkinlik bölümünde büyük yapı" width="405" height="720" loading="lazy" /></figure>
-        <figure class="phone"><img src="~/img/bb/shots/lobby.webp" alt="Bambu Bahçesi dünya haritası ve boss bölümü" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/battle.webp" alt="Kale yıkıldı sonuç ekranı" width="405" height="720" loading="lazy" /></figure>
-        <figure class="phone"><img src="~/img/bb/shots/tournament.webp" alt="Turnuva bitti, ödül ekranı" width="405" height="720" loading="lazy" /></figure>
-        <figure class="phone"><img src="~/img/bb/shots/play-forest.webp" alt="Çam ormanında bir bölüm" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/tournament.webp" alt="Turnuva sonu ödül ekranı" width="405" height="720" loading="lazy" /></figure>
     </div>
 </section>
 
-<section class="sec sec-faq" id="faq">
-    <div class="wrap narrow">
-        <div class="head center">
-            <span class="kicker reveal">SSS</span>
-            <h2 class="reveal reveal-d1">Sık sorulan sorular</h2>
-        </div>
-        <div class="faq">
-            <details class="reveal"><summary>Block Boosters ücretsiz mi?</summary><p>Evet, oyun ücretsiz indirilip oynanır. İsteğe bağlı uygulama içi satın almalar (elmas paketleri, premium atıcılar) ve reklamlar bulunur; ödüllü reklamları izlemek tamamen isteğe bağlıdır.</p></details>
-            <details class="reveal"><summary>Hangi cihazlarda oynanabilecek?</summary><p>Android ve iOS için hazırlanıyor. Google Play ve App Store'da yakında.</p></details>
-            <details class="reveal"><summary>İnternet bağlantısı ve hesap gerekli mi?</summary><p>Evet. İlerlemen, envanterin ve satın almaların sunucuda saklanır; bu yüzden Booster hesabıyla giriş yapman ve internete bağlı olman gerekir. Telefon değiştirsen de ilerlemen kaybolmaz.</p></details>
-            <details class="reveal"><summary>Canlar nasıl doluyor?</summary><p>5 canın var; kaybettiğin her can 30 dakikada bir kendiliğinden dolar. Sınırsız can güçlendiricisiyle bir süre beklemeden oynayabilirsin.</p></details>
-            <details class="reveal"><summary>Hangi dillerde?</summary><p>Türkçe ve İngilizce. Yeni diller yolda.</p></details>
-            <details class="reveal"><summary>Hesabımı ve verilerimi nasıl silerim?</summary><p>Adımlar <a href="/@lang/legal/delete-account">Hesap ve veri silme</a> sayfasında. Hangi verileri neden işlediğimizi <a href="/@lang/legal/privacy">Gizlilik Politikası</a>'nda bulabilirsin.</p></details>
+<section class="band faq" id="faq">
+    <div class="wrap faq-in">
+        <h2>Sorular</h2>
+        <div class="qa">
+            <details><summary>Block Boosters ücretsiz mi?</summary><p>Evet, ücretsiz indirilip oynanır. İsteğe bağlı uygulama içi satın almalar ve reklamlar vardır; ödüllü reklam izlemek tamamen isteğe bağlıdır.</p></details>
+            <details><summary>Hangi cihazlarda oynanacak?</summary><p>Android ve iOS için hazırlanıyor. Google Play ve App Store'da yakında.</p></details>
+            <details><summary>İnternet ve hesap gerekiyor mu?</summary><p>Evet. İlerlemen ve satın aldıkların oyun hesabında, sunucuda saklanır; telefon değiştirsen de kaybolmaz. Bu yüzden giriş yapman ve internete bağlı olman gerekir.</p></details>
+            <details><summary>Canlar nasıl doluyor?</summary><p>Kaybettiğin canlar zamanla kendiliğinden dolar. Beklemek istemezsen sınırsız can güçlendiricisi var.</p></details>
+            <details><summary>Hesabımı nasıl silerim?</summary><p>Adımlar <a href="/@lang/legal/delete-account">Hesap ve veri silme</a> sayfasında. Hangi verileri neden işlediğimiz <a href="/@lang/legal/privacy">Gizlilik Politikası</a>'nda.</p></details>
         </div>
     </div>
 </section>
 
-<section class="sec sec-download" id="download">
-    <div class="wrap">
-        <div class="cta-bb reveal">
-            <img class="cta-logo" src="~/img/bb/logo.webp" alt="" width="720" height="369" loading="lazy" />
-            <h2>Çok yakında cebinde!</h2>
-            <p class="lead">Block Boosters Android ve iOS'a geliyor. Çıkıştan ilk sen haberdar olmak, iş birliği ya da basın için bize yaz.</p>
-            <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
-            <div class="actions center"><a class="btn btn-play btn-lg" href="/@lang/contact">@m.T("cta.contact")</a></div>
-        </div>
+<section class="band download" id="download">
+    <div class="wrap download-in">
+        <h2>Yakında cebinde</h2>
+        <p>Block Boosters Android ve iOS'a geliyor. Çıkışı ilk duyan olmak ya da basın ve iş birliği için yaz: <a href="mailto:@Options.ContactEmail">@Options.ContactEmail</a></p>
+        <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
     </div>
 </section>
