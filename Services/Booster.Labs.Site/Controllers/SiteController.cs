@@ -45,7 +45,7 @@ public sealed class SiteController(SiteOptions options, ICompositeViewEngine vie
     {
         var lang = SiteCatalog.PreferredLanguage(Request.Headers.AcceptLanguage);
         Response.StatusCode = StatusCodes.Status404NotFound;
-        return View(ViewPath(lang, "notfound"), new SitePageModel(lang, SiteCatalog.Home));
+        return View(ViewPath(lang, "notfound"), new SitePageModel(lang, SiteCatalog.NotFound));
     }
 
     // ---------------------------------------------------------------- SEO
@@ -59,10 +59,11 @@ public sealed class SiteController(SiteOptions options, ICompositeViewEngine vie
         var sb = new StringBuilder();
         sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.Append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n");
-        foreach (var page in SiteCatalog.All)
+        foreach (var page in SiteCatalog.All.Where(p => p.Indexable))
             foreach (var lang in SiteCatalog.Languages)
             {
                 sb.Append("  <url>\n    <loc>").Append(BaseUrl).Append(page.Path(lang)).Append("</loc>\n");
+                sb.Append("    <lastmod>").Append(SiteSeo.LastModified(page).ToString("yyyy-MM-dd")).Append("</lastmod>\n");
                 foreach (var alt in SiteCatalog.Languages)
                     sb.Append("    <xhtml:link rel=\"alternate\" hreflang=\"").Append(alt).Append("\" href=\"").Append(BaseUrl).Append(page.Path(alt)).Append("\"/>\n");
                 sb.Append("    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"").Append(BaseUrl).Append(page.Path(SiteCatalog.DefaultLanguage)).Append("\"/>\n");

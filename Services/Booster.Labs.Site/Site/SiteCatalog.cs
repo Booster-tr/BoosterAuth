@@ -29,14 +29,21 @@ public static class SiteCatalog
     /// <summary>Sozlesme metinlerinin son guncelleme tarihi (metin degisince guncelle).</summary>
     public static readonly DateOnly LegalUpdated = new(2026, 12, 3);
 
-    public sealed record Page(string Slug, string View, bool Legal = false)
+    /// <param name="Indexable">false: arama motoruna kapali (noindex; canonical/hreflang yazilmaz, sitemap'e girmez).</param>
+    public sealed record Page(string Slug, string View, bool Legal = false, bool Indexable = true)
     {
         public string SeoTitle(string lang) => T(lang, $"page.{View}.title");
         public string Description(string lang) => T(lang, $"page.{View}.desc");
+
+        /// <summary>meta keywords (Google kullanmaz; kisa ve alakali). Yoksa bos.</summary>
+        public string Keywords(string lang) => TryT(lang, $"page.{View}.keywords") ?? "";
         public string Path(string lang) => Slug.Length == 0 ? $"/{lang}" : $"/{lang}/{Slug}";
     }
 
     public static readonly Page Home = new("", "home");
+
+    /// <summary>404 sayfasi: kendi adresi yok (istenen adreste gosterilir); dil secicisi ana sayfaya gider.</summary>
+    public static readonly Page NotFound = new("", "notfound", Indexable: false);
 
     // Sozlesme adresleri SABIT: oyunun icinden bu adreslere baglanilir; degistirmeyin.
     public static readonly Page Legal = new("legal", "legal", Legal: true);
@@ -83,26 +90,33 @@ public static class SiteCatalog
         Strings.TryGetValue(lang, out var d) && d.TryGetValue(key, out var v) ? v
         : Strings[FallbackLanguage].TryGetValue(key, out var e) ? e : key;
 
+    private static string? TryT(string lang, string key) =>
+        Strings.TryGetValue(lang, out var d) && d.TryGetValue(key, out var v) ? v : null;
+
     private static readonly Dictionary<string, Dictionary<string, string>> Strings = new()
     {
         ["tr"] = new(StringComparer.Ordinal)
         {
-            ["page.home.title"] = "Block Boosters — Dokun, fırlat, yık!",
-            ["page.home.desc"] = "Block Boosters: bir bloğa dokun, top tam oraya uçsun; kuleleri gerçek fizikle yerle bir et! Yüzlerce bölüm, birçok dünya, boss kaleleri, atıcılar, güçlendiriciler ve haftalık Kale turnuvaları. Android ve iOS için yakında.",
+            // SEO: baslik <= ~60, aciklama ~140-160 karakter, her sayfaya ozgun. Anahtar kelimeler (Google otomatik tamamlama ile
+            // dogrulandi): kule/blok/kale yikma oyunu, fizik oyunu, top atma oyunu, bulmaca oyunu, ucretsiz mobil oyunlar. Doldurma yok.
+            ["page.home.title"] = "Block Boosters: Ücretsiz Kule ve Blok Yıkma Oyunu",
+            ["page.home.desc"] = "Block Boosters, ücretsiz fizik tabanlı kule ve blok yıkma oyunu. Bloğa dokun, topu fırlat, kaleleri yık! Güçlendiriciler, ligler ve turnuvalar seni bekliyor.",
+            ["page.home.keywords"] = "kule yıkma oyunu, blok yıkma oyunu, kale yıkma oyunu, fizik oyunu, fizik tabanlı oyunlar, top atma oyunu, bulmaca oyunu, ücretsiz mobil oyunlar",
             ["page.legal.title"] = "Yasal metinler",
-            ["page.legal.desc"] = "Block Boosters gizlilik politikası, kullanım koşulları, KVKK aydınlatma metni, hesap silme ve çerez bilgisi.",
+            ["page.legal.desc"] = "Block Boosters yasal metinleri: gizlilik politikası, kullanım koşulları (EULA), KVKK aydınlatma metni, hesap ve veri silme adımları ile çerez bilgisi.",
             ["page.privacy.title"] = "Gizlilik Politikası",
-            ["page.privacy.desc"] = "Block Boosters oyununda hangi kişisel verilerin, neden ve ne kadar süre işlendiği; reklam, satın alma ve bildirim hizmetleri; haklarınız.",
+            ["page.privacy.desc"] = "Block Boosters oyununda hangi kişisel verilerin, neden ve ne kadar süre işlendiği; reklam, uygulama içi satın alma ve bildirim hizmetleri ve haklarınız.",
             ["page.terms.title"] = "Kullanım Koşulları (EULA)",
-            ["page.terms.desc"] = "Block Boosters son kullanıcı lisans sözleşmesi ve kullanım koşulları: hesap, sanal para ve öğeler, satın almalar, davranış kuralları.",
+            ["page.terms.desc"] = "Block Boosters son kullanıcı lisans sözleşmesi ve kullanım koşulları: hesap, sanal para ve öğeler, uygulama içi satın almalar ve davranış kuralları.",
             ["page.kvkk.title"] = "KVKK Aydınlatma Metni",
-            ["page.kvkk.desc"] = "6698 sayılı KVKK kapsamında Block Boosters aydınlatma metni: veri sorumlusu, amaçlar, hukuki sebepler, aktarım ve başvuru hakları.",
+            ["page.kvkk.desc"] = "6698 sayılı KVKK kapsamında Block Boosters aydınlatma metni: veri sorumlusu, işleme amaçları, hukuki sebepler, aktarım ve başvuru hakları.",
             ["page.delete-account.title"] = "Hesap ve veri silme",
-            ["page.delete-account.desc"] = "Block Boosters hesabınızı ve oyun verilerinizi nasıl sildirebilirsiniz; hangi veriler silinir, hangileri yasal süre boyunca saklanır.",
+            ["page.delete-account.desc"] = "Block Boosters hesabınızı ve oyun verilerinizi oyunun içinden ya da e-postayla nasıl sildirirsiniz; hangi veriler silinir, hangileri yasal süre saklanır.",
             ["page.cookies.title"] = "Çerez bilgisi",
-            ["page.cookies.desc"] = "Bu site çerez kullanmaz; analiz veya reklam izleyicisi yoktur.",
+            ["page.cookies.desc"] = "Block Boosters web sitesi çerez kullanmaz: analiz, reklam ya da sosyal medya izleyicisi yoktur. Oyundaki tanımlayıcılar gizlilik politikasında anlatılır.",
             ["page.notfound.title"] = "Sayfa bulunamadı",
             ["page.notfound.desc"] = "Aradığınız sayfa bulunamadı.",
+            ["og.alt"] = "Block Boosters logosu, yeşil tepeler ve uzakta bir kale",
 
             ["skip"] = "Ana içeriğe atla",
             ["home"] = "Block Boosters ana sayfa",
@@ -138,22 +152,24 @@ public static class SiteCatalog
         },
         ["en"] = new(StringComparer.Ordinal)
         {
-            ["page.home.title"] = "Block Boosters — Tap, launch, smash!",
-            ["page.home.desc"] = "Block Boosters: tap a block and the ball flies right there; bring towers crashing down with real physics! Hundreds of levels, many worlds, boss castles, launchers, boosters and weekly Castle tournaments. Coming soon to Android and iOS.",
-            ["page.legal.title"] = "Legal",
-            ["page.legal.desc"] = "Block Boosters privacy policy, terms of use, privacy notice under Turkish law, account deletion and cookie information.",
+            ["page.home.title"] = "Block Boosters: Free Physics Game to Knock Down Towers",
+            ["page.home.desc"] = "Block Boosters is a free physics puzzle game: tap a block, launch the ball and knock down towers and castles. Boosters, leagues and weekly tournaments await.",
+            ["page.home.keywords"] = "knock down tower games, physics puzzle games, block smash game, castle destruction game, physics games android, destruction games mobile, cannon ball game, free mobile games",
+            ["page.legal.title"] = "Legal documents",
+            ["page.legal.desc"] = "Block Boosters legal documents: privacy policy, terms of use (EULA), privacy notice under Turkish law (KVKK), account and data deletion, cookie information.",
             ["page.privacy.title"] = "Privacy Policy",
-            ["page.privacy.desc"] = "Which personal data Block Boosters processes, why and for how long; advertising, purchase and notification services; your rights.",
+            ["page.privacy.desc"] = "Which personal data the Block Boosters mobile game processes, why and for how long; advertising, in-app purchase and notification services, and your rights.",
             ["page.terms.title"] = "Terms of Use (EULA)",
-            ["page.terms.desc"] = "Block Boosters end-user licence agreement and terms of use: account, virtual currency and items, purchases, rules of conduct.",
+            ["page.terms.desc"] = "Block Boosters end-user licence agreement and terms of use: your account, virtual currency and items, in-app purchases and rules of conduct.",
             ["page.kvkk.title"] = "Privacy notice under Turkish law (KVKK)",
-            ["page.kvkk.desc"] = "Short English summary of the Block Boosters notice under Turkish Personal Data Protection Law No. 6698 (KVKK).",
+            ["page.kvkk.desc"] = "Short English summary of the Block Boosters privacy notice under Turkish data protection law No. 6698 (KVKK): purposes, legal bases, transfers and your rights.",
             ["page.delete-account.title"] = "Account and data deletion",
-            ["page.delete-account.desc"] = "How to have your Block Boosters account and game data deleted; what is deleted and what is kept for legally required periods.",
+            ["page.delete-account.desc"] = "How to have your Block Boosters account and game data deleted, in the game or by email; what gets deleted and what is kept for legally required periods.",
             ["page.cookies.title"] = "Cookie information",
-            ["page.cookies.desc"] = "This site does not use cookies and has no analytics or advertising trackers.",
+            ["page.cookies.desc"] = "The Block Boosters website uses no cookies: no analytics, advertising or social media trackers. Identifiers used in the game are covered in the privacy policy.",
             ["page.notfound.title"] = "Page not found",
             ["page.notfound.desc"] = "The page you are looking for was not found.",
+            ["og.alt"] = "Block Boosters logo over green hills with a castle in the distance",
 
             ["skip"] = "Skip to main content",
             ["home"] = "Block Boosters home",

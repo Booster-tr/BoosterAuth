@@ -7,7 +7,6 @@
 @section Head {
     <link rel="preload" as="image" href="/img/bb/poster-wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
     <link rel="preload" as="image" href="/img/bb/poster-tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
-    <partial name="~/Views/Site/_GameJsonLd.cshtml" model="m" />
 }
 
 @* Scroll-driven 3D scene. Text sits directly on the scene, no boxes; every stop has its own colour and layout. Short strings
@@ -29,7 +28,7 @@
         <article class="ch ch-hero" data-ch="hero" id="top">
             <div class="hero-copy">
                 <h1 class="hero-title"><span>Tap.</span> <span>Launch.</span> <span>Smash!</span></h1>
-                <p class="lead">Tap a block on the table and the ball flies right there. Watch the tower wobble and the glass shatter!</p>
+                <p class="lead">A free physics game for smashing blocks: tap a block on the table and the ball flies right there. Watch the tower wobble and the glass shatter!</p>
                 <button type="button" class="act" data-try>Smash your first tower!</button>
                 <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
             </div>
@@ -178,12 +177,11 @@
     <div class="wrap faq-in">
         <h2>Questions</h2>
         <div class="qa">
-            <details><summary>Is Block Boosters free?</summary><p>Yes, it's free to download and play. There are optional in-app purchases and ads; watching rewarded ads is entirely your call.</p></details>
-            <details><summary>How do you play?</summary><p>Tap a block on the table and the ball flies straight there from your launcher. No dragging, no aiming. The level ends when every block is broken or knocked off the table; finish in fewer shots for more stars.</p></details>
-            <details><summary>Which devices will it run on?</summary><p>Android and iOS. Coming soon to Google Play and the App Store.</p></details>
-            <details><summary>Do I need an internet connection and an account?</summary><p>Yes. Your progress and purchases are stored on the server in your game account, so they're safe even if you switch phones. That's why you need to sign in and be online.</p></details>
-            <details><summary>How do lives refill?</summary><p>Lost lives refill on their own over time. If you don't want to wait, there's an unlimited lives booster.</p></details>
-            <details><summary>How do I delete my account?</summary><p>The steps are on the <a href="/@lang/legal/delete-account">Account and data deletion</a> page. Which data we process and why is in the <a href="/@lang/legal/privacy">Privacy Policy</a>.</p></details>
+            @* FAQ text lives in SiteSeo.FaqFor: the FAQPage JSON-LD is built from the same list so both stay identical. *@
+            @foreach (var q in SiteSeo.FaqFor(lang))
+            {
+                <details><summary>@q.Question</summary><p>@SiteSeo.Answer(q, lang)</p></details>
+            }
         </div>
     </div>
 </section>
