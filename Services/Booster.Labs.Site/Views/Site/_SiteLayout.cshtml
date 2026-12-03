@@ -2,21 +2,21 @@
 @{
     var m = (SitePageModel)Model!;
     var lang = m.Lang;
-    var other = m.Other;
     var baseUrl = Options.PublicUrl.TrimEnd('/');
     var cur = m.Page;
+    var isHome = cur == SiteCatalog.Home;
     var canonical = baseUrl + cur.Path(lang);
-    var title = cur == SiteCatalog.Home
-        ? cur.SeoTitle(lang)
-        : $"{cur.SeoTitle(lang)} · {SiteCatalog.CompanyName}";
-    bool Active(string slug) => slug.Length == 0 ? cur == SiteCatalog.Home : cur.Slug == slug || cur.Slug.StartsWith(slug + "/");
+    var title = isHome ? cur.SeoTitle(lang) : $"{cur.SeoTitle(lang)} · {SiteCatalog.GameName}";
+    // Ana sayfadaki bolum capalari: ana sayfada "#x", diger sayfalarda "/{dil}#x".
+    string A(string id) => isHome ? $"#{id}" : $"/{lang}#{id}";
+    bool Active(string slug) => cur.Slug == slug || cur.Slug.StartsWith(slug + "/");
     string? Current(string slug) => Active(slug) ? "page" : null;
 }
 <!DOCTYPE html>
 <html lang="@lang" class="no-js">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>@title</title>
     <meta name="description" content="@cur.Description(lang)" />
     <link rel="canonical" href="@canonical" />
@@ -27,23 +27,31 @@
     <link rel="alternate" hreflang="x-default" href="@(baseUrl + cur.Path(SiteCatalog.DefaultLanguage))" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="@SiteCatalog.CompanyName" />
+    <meta property="og:site_name" content="@SiteCatalog.GameName" />
     <meta property="og:title" content="@title" />
     <meta property="og:description" content="@cur.Description(lang)" />
     <meta property="og:url" content="@canonical" />
-    <meta property="og:image" content="@(baseUrl)/img/logo-dark-512.png" />
-    <meta property="og:locale" content="@(lang == "tr" ? "tr_TR" : "en_US")" />
-    <meta property="og:locale:alternate" content="@(lang == "tr" ? "en_US" : "tr_TR")" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="@(baseUrl)/img/bb/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="@SiteCatalog.Locales[lang].Locale" />
+    @foreach (var l in SiteCatalog.Languages.Where(x => x != lang))
+    {
+        <meta property="og:locale:alternate" content="@SiteCatalog.Locales[l].Locale" />
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="@(baseUrl)/img/bb/og.jpg" />
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#0F1E2E" />
+    <meta name="theme-color" content="#2B7BE4" />
 
+    <link rel="preload" href="/fonts/paytone-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/bb.css" asp-append-version="true" />
     <script src="~/js/site.js" asp-append-version="true" defer></script>
 
     <script type="application/ld+json">
@@ -53,50 +61,54 @@
       "name": "@SiteCatalog.CompanyName",
       "url": "@baseUrl",
       "logo": "@(baseUrl)/img/logo-dark-512.png",
-      "description": "@cur.Description(lang)",
       "email": "@Options.ContactEmail"
     }
     </script>
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body class="site">
+<body class="site bb page-@cur.View">
 <a class="skip" href="#main">@m.T("skip")</a>
 
-<header class="top" data-header>
+<header class="top@(isHome ? " top-over" : "")" data-header>
     <div class="wrap top-in">
         <a class="brand" href="/@lang" aria-label="@m.T("home")">
-            <img class="brand-logo" src="~/img/logo-light.png" alt="@SiteCatalog.CompanyName" width="190" height="40" />
+            <img class="brand-game" src="~/img/bb/logo-360.png" alt="@SiteCatalog.GameName" width="360" height="184" />
         </a>
         <nav class="nav" aria-label="@m.T("nav.main")">
-            <a href="/@lang" aria-current="@Current("")">@m.T("nav.home")</a>
-            <a href="/@lang/products" aria-current="@Current("products")">@m.T("nav.products")</a>
-            <a href="/@lang/games" aria-current="@Current("games")">@m.T("nav.games")</a>
-            <a href="/@lang/about" aria-current="@Current("about")">@m.T("nav.about")</a>
-            <a href="/@lang/contact" aria-current="@Current("contact")">@m.T("nav.contact")</a>
+            <a href="@A("play")">@m.T("nav.play")</a>
+            <a href="@A("worlds")">@m.T("nav.worlds")</a>
+            <a href="@A("launchers")">@m.T("nav.launchers")</a>
+            <a href="@A("castle")">@m.T("nav.castle")</a>
+            <a href="@A("faq")">@m.T("nav.faq")</a>
+            <a class="nav-labs" href="/@lang/about" aria-current="@Current("about")">@m.T("nav.labs")</a>
         </nav>
         <div class="top-right">
             <div class="lang" role="group" aria-label="@m.T("nav.lang")">
-                @if (lang == "tr")
+                @foreach (var l in SiteCatalog.Languages)
                 {
-                    <span aria-current="true">TR</span><a href="@cur.Path("en")" hreflang="en" lang="en" title="English">EN</a>
-                }
-                else
-                {
-                    <a href="@cur.Path("tr")" hreflang="tr" lang="tr" title="Türkçe">TR</a><span aria-current="true">EN</span>
+                    if (l == lang)
+                    {
+                        <span aria-current="true">@l.ToUpperInvariant()</span>
+                    }
+                    else
+                    {
+                        <a href="@cur.Path(l)" hreflang="@l" lang="@l" title="@SiteCatalog.Locales[l].Name">@l.ToUpperInvariant()</a>
+                    }
                 }
             </div>
-            <a class="btn btn-sm btn-primary nav-cta" href="/@lang/contact">@m.T("cta.contact")</a>
+            <a class="btn btn-sm btn-play nav-cta" href="@A("download")">@m.T("cta.soon")</a>
             <button class="burger" type="button" aria-expanded="false" aria-controls="m-menu" data-burger aria-label="@m.T("menu")">
                 <span></span><span></span><span></span>
             </button>
         </div>
     </div>
     <nav class="m-menu" id="m-menu" aria-label="@m.T("nav.mobile")" data-mobile hidden>
-        <a href="/@lang" aria-current="@Current("")">@m.T("nav.home")</a>
-        <a href="/@lang/products" aria-current="@Current("products")">@m.T("nav.products")</a>
-        <a href="/@lang/games" aria-current="@Current("games")">@m.T("nav.games")</a>
-        <a href="/@lang/about" aria-current="@Current("about")">@m.T("nav.about")</a>
-        <a href="/@lang/contact" aria-current="@Current("contact")">@m.T("nav.contact")</a>
+        <a href="@A("play")">@m.T("nav.play")</a>
+        <a href="@A("worlds")">@m.T("nav.worlds")</a>
+        <a href="@A("launchers")">@m.T("nav.launchers")</a>
+        <a href="@A("castle")">@m.T("nav.castle")</a>
+        <a href="@A("faq")">@m.T("nav.faq")</a>
+        <a href="/@lang/about">@m.T("nav.labs")</a>
     </nav>
 </header>
 
@@ -108,35 +120,48 @@
     <div class="wrap">
         <div class="foot">
             <div class="foot-brand">
-                <img class="brand-logo" src="~/img/logo-dark.png" alt="@SiteCatalog.CompanyName" width="190" height="40" />
+                <img class="foot-game" src="~/img/bb/logo-360.png" alt="@SiteCatalog.GameName" width="360" height="184" loading="lazy" />
                 <p class="foot-tag">@m.T("footer.tagline")</p>
+                <img class="brand-logo mt-3" src="~/img/logo-dark.png" alt="@SiteCatalog.CompanyName" width="190" height="40" loading="lazy" />
             </div>
             <div>
-                <h2 class="foot-h">@m.T("footer.products")</h2>
+                <h2 class="foot-h">@m.T("footer.game")</h2>
                 <ul>
-                    <li><a href="/@lang/products">@m.T("nav.products")</a></li>
-                    <li><a href="/@lang/products/boosters-auth">Boosters Auth</a></li>
+                    <li><a href="@A("play")">@m.T("nav.play")</a></li>
+                    <li><a href="@A("worlds")">@m.T("nav.worlds")</a></li>
+                    <li><a href="@A("castle")">@m.T("nav.castle")</a></li>
+                    <li><a href="@A("faq")">@m.T("nav.faq")</a></li>
                 </ul>
             </div>
             <div>
-                <h2 class="foot-h">@m.T("footer.games")</h2>
+                <h2 class="foot-h">@m.T("footer.legal")</h2>
                 <ul>
-                    <li><a href="/@lang/games">@m.T("nav.games")</a></li>
-                    <li><a href="/@lang/games/block-boosters">Block Boosters</a></li>
+                    @foreach (var p in SiteCatalog.LegalPages)
+                    {
+                        <li><a href="@p.Path(lang)" aria-current="@Current(p.Slug)">@p.SeoTitle(lang).Split(" — ")[0]</a></li>
+                    }
                 </ul>
             </div>
             <div>
-                <h2 class="foot-h">@m.T("footer.company")</h2>
+                <h2 class="foot-h">@m.T("footer.labs")</h2>
                 <ul>
                     <li><a href="/@lang/about">@m.T("nav.about")</a></li>
+                    <li><a href="/@lang/products">@m.T("nav.products")</a></li>
+                    <li><a href="/@lang/products/boosters-auth">Boosters Auth</a></li>
+                    <li><a href="/@lang/games">@m.T("nav.games")</a></li>
                     <li><a href="/@lang/contact">@m.T("nav.contact")</a></li>
-                    <li><a href="@cur.Path(other)" hreflang="@other" lang="@other">@m.T("lang.switch")</a></li>
                 </ul>
             </div>
         </div>
         <div class="foot-bottom">
-            <p>© @DateTime.UtcNow.Year @SiteCatalog.CompanyName. @m.T("footer.rights")</p>
-            <a class="to-top" href="#main">@m.T("footer.toTop")</a>
+            <p>© @DateTime.UtcNow.Year @SiteCatalog.CompanyName. @m.T("footer.rights") <span class="foot-tm">@m.T("footer.trademarks")</span></p>
+            <div class="foot-langs">
+                @foreach (var l in SiteCatalog.Languages.Where(x => x != lang))
+                {
+                    <a href="@cur.Path(l)" hreflang="@l" lang="@l">@SiteCatalog.Locales[l].Name</a>
+                }
+                <a class="to-top" href="#main">@m.T("footer.toTop")</a>
+            </div>
         </div>
     </div>
 </footer>

@@ -1,0 +1,14 @@
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+<article class="legal">
+<div class="wrap narrow">
+    <p class="legal-lead">Legal documents for the Block Boosters game and boosterslabs.com.</p>
+    <ul class="legal-index">
+        <li><a href="/@lang/legal/privacy"><b>Privacy Policy</b><span>Which data we process, why and for how long; ads, purchases, notifications.</span></a></li>
+        <li><a href="/@lang/legal/terms"><b>Terms of Use (EULA)</b><span>Account, licence, virtual currency and items, purchases, rules of conduct.</span></a></li>
+        <li><a href="/@lang/legal/kvkk"><b>Privacy notice under Turkish law (KVKK)</b><span>Summary of the statutory notice and rights under Law No. 6698.</span></a></li>
+        <li><a href="/@lang/legal/delete-account"><b>Account and data deletion</b><span>How to delete your account and data; what is deleted, what is kept.</span></a></li>
+        <li><a href="/@lang/legal/cookies"><b>Cookie information</b><span>This site does not use cookies.</span></a></li>
+    </ul>
+</div>
+</article>

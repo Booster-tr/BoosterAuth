@@ -1,0 +1,123 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    These Terms of Use and End-User Licence Agreement ("Terms") govern your use of the <b>Block Boosters</b> game and related
+    services (the "Game"). By downloading the Game, creating an account or playing, you accept these Terms. If you do not accept
+    them, do not use the Game.
+</p>
+
+<h2>1. Parties</h2>
+<p>
+    The Game is provided under the brand name "Boosters Labs" by the individual developer @LegalHtml.Value(L.ControllerName)
+    (address: @LegalHtml.Value(L.Address), email: @LegalHtml.Email(L.Email)) ("we"). The person using the Game is "you".
+</p>
+
+<h2>2. Age and parental permission</h2>
+<p>
+    If you are under 18 you must use the Game, and in particular make purchases, only with the permission of a parent or guardian.
+    The Game is not directed at children under 13; children under 13 may only play with parental permission and supervision.
+    Parents can require approval for purchases in the device's store settings.
+</p>
+
+<h2>3. Account</h2>
+<p>
+    Signing in with a Booster account is required. You are responsible for keeping your account details accurate and your password
+    safe. Your account is personal; it may not be sold, transferred or shared. Actions taken with your account are deemed to be yours.
+</p>
+
+<h2>4. Licence</h2>
+<p>
+    Subject to these Terms, we grant you a limited, non-exclusive, non-transferable, revocable licence to use the Game for personal,
+    non-commercial purposes on your own devices. The Game and all its content (code, models, graphics, levels, sound, text, trademarks)
+    belong to us or our licensors; it is licensed, not sold.
+</p>
+
+<h2>5. Virtual currency and items</h2>
+<p>
+    Virtual items such as gold, diamonds, tickets, medals, lives, balls, boosters, launchers and castle blocks ("Virtual Items") are
+    licensed to you for use in the Game only; they are not your property, have no real-money value, cannot be exchanged for cash or
+    anything else of value, cannot be transferred to another account and may not be sold outside the Game. We may change the prices,
+    amounts and rules of Virtual Items to keep the game balanced. Some rewards must be claimed within a set time (e.g. tournament
+    rewards within 14 days); unclaimed rewards expire.
+</p>
+
+<h2>6. Purchases and refunds</h2>
+<p>
+    In-app purchases are made through Google Play or the Apple App Store under that store's terms; the store takes the payment. Where web
+    payment is offered it is processed by PayTR. Purchased content is added to your account after the payment is verified by our server.
+</p>
+<p>
+    Virtual Items are digital content supplied immediately with your consent; where you give that consent at purchase, the statutory
+    right of withdrawal does not apply. This does not affect your other statutory rights. Refund requests are handled through the
+    relevant store's refund process. If a purchase is refunded, we may remove the Virtual Items (e.g. diamonds) that purchase added to
+    your account.
+</p>
+
+<h2>7. Advertising</h2>
+<p>
+    The Game contains ads. Watching rewarded ads is optional; the reward is granted after the ad network confirms the ad was watched.
+    How advertising data is processed is described in the <a href="/@lang/legal/privacy">Privacy Policy</a>.
+</p>
+
+<h2>8. Rules of conduct</h2>
+<p>You must not:</p>
+<ul>
+    <li>use cheats, bots, automation tools or modified clients, or tamper with the Game's code, network traffic or servers;</li>
+    <li>exploit bugs to your advantage or to others' detriment, or fail to report them when found;</li>
+    <li>use a display name that is insulting, hateful, sexual or misleading, or impersonate others;</li>
+    <li>sell, buy or trade Virtual Items or accounts outside the Game;</li>
+    <li>harass other players or disrupt the service.</li>
+</ul>
+<p>
+    If these rules are broken we may change an inappropriate display name, remove unfairly obtained Virtual Items, or suspend the
+    account temporarily or permanently.
+</p>
+
+<h2>9. User content</h2>
+<p>
+    Your display name and your castle layout are shown to other players. You grant us a free, worldwide licence, valid for the life of
+    the Game, to display, store and reproduce them within the Game.
+</p>
+
+<h2>10. Changes to and end of the service</h2>
+<p>
+    The Game is an online service and requires an internet connection. We may change content, levels and features to improve the Game
+    and pause the service for maintenance. If we decide to shut the Game down completely we will announce it in the Game reasonably in
+    advance. You can delete your account at any time (<a href="/@lang/legal/delete-account">Account and data deletion</a>); progress and
+    Virtual Items of a deleted account cannot be restored.
+</p>
+
+<h2>11. Liability</h2>
+<p>
+    The Game is provided "as is"; we do not guarantee that it will be uninterrupted or error-free. To the extent permitted by mandatory
+    law we are not liable for indirect damages. Liability for intent and gross negligence and your statutory rights as a consumer remain
+    unaffected.
+</p>
+
+<h2>12. Governing law and disputes</h2>
+<p>
+    These Terms are governed by the laws of the Republic of Türkiye. Consumers in Türkiye may apply to Consumer Arbitration Committees
+    within the monetary limits set under Law No. 6502 on Consumer Protection, and to Consumer Courts above those limits. Consumers living
+    in other countries keep the rights granted by the mandatory consumer law of their country.
+</p>
+
+<h2>13. Store terms</h2>
+<p>
+    If you downloaded the Game from the App Store: these Terms are between you and us, not Apple; we, not Apple, are responsible for
+    maintaining and supporting the Game; Apple and its subsidiaries are third-party beneficiaries of these Terms. If you downloaded it
+    from Google Play, the Google Play Terms of Service also apply.
+</p>
+
+<h2>14. Changes and contact</h2>
+<p>
+    We may update these Terms and will announce significant changes in the Game. Continuing to use the Game after an update means you
+    accept the new Terms. Questions: @LegalHtml.Email(L.Email).
+</p>
+
+</div>
+</article>

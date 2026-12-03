@@ -1,110 +1,208 @@
-@{ var m = (SitePageModel)Model!; var lang = m.Lang; }
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Fv
+@{
+    var m = (SitePageModel)Model!; var lang = m.Lang;
+    var hero3d = Fv.AddFileVersionToPath(Context.Request.PathBase, "/js/hero3d.js");
+}
+@section Head {
+    <partial name="~/Views/Site/_GameJsonLd.cshtml" model="m" />
+}
 
-<section class="hero hero-glow">
-    <div class="wrap">
-        <div class="hero-grid">
-            <div class="hero-copy">
-                <span class="eyebrow reveal">Boosters Labs</span>
-                <h1 class="reveal reveal-d1">Secure identity, clear authorization, memorable games.</h1>
-                <p class="lead reveal reveal-d2">
-                    Boosters Labs is the team behind <strong>Boosters Auth</strong>, our enterprise identity and
-                    authorization platform, and the game <strong>Block Boosters</strong>. We build technology that is
-                    secure, scalable and truly yours.
-                </p>
-                <div class="actions reveal reveal-d3">
-                    <a class="btn btn-primary btn-lg" href="/@lang/products">Explore our products</a>
-                    <a class="btn btn-outline-light btn-lg" href="/@lang/contact">@m.T("cta.contact")</a>
-                </div>
-            </div>
-            <div class="hero-art reveal reveal-d2">
-                <img class="hero-mark" src="~/img/mark-dark-512.png" alt="Boosters Labs emblem" width="320" height="320" />
-            </div>
-        </div>
+<section class="bb-hero" id="top" data-hero data-module="@hero3d">
+    <div class="sky" aria-hidden="true">
+        <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span>
     </div>
-</section>
-
-<section class="section">
-    <div class="wrap">
-        <div class="head-block center">
-            <span class="eyebrow reveal">What we do</span>
-            <h2 class="reveal reveal-d1">Two fields, one standard: trust</h2>
-            <p class="lead center reveal reveal-d2">
-                We bring enterprise software and game development together with the same engineering rigor.
+    <div class="hero-poster" aria-hidden="true"></div>
+    <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
+    <div class="wrap hero-in">
+        <div class="hero-copy">
+            <img class="hero-logo" src="~/img/bb/logo.webp" alt="Block Boosters" width="720" height="369" fetchpriority="high" />
+            <h1>Pull, release, <span class="pop">smash!</span></h1>
+            <p class="lead">
+                Launch the ball and bring towers crashing down with real physics. 7 worlds, 700 levels,
+                boss castles, 10 launchers and weekly Castle tournaments are waiting for you.
             </p>
+            <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
+            <p class="hero-hint" data-hero-hint>Tap the scene: launch the ball, topple the tower!</p>
         </div>
-        <div class="grid grid-2 mt-4">
-            <article class="card reveal">
-                <span class="pill pill-gold">Product</span>
-                <h3 class="mt-2">Boosters Auth</h3>
-                <p>
-                    A multi-tenant OIDC/OAuth2 identity provider with OpenFGA-based authorization.
-                    Runs on-prem, licensed offline; your data stays with you.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-ghost" href="/@lang/products/boosters-auth">@m.T("cta.details")</a>
-                </div>
-            </article>
-            <article class="card reveal reveal-d1">
-                <span class="pill pill-gold">Game</span>
-                <h3 class="mt-2">Block Boosters</h3>
-                <p>
-                    From the Boosters Labs game studio: a fast, enjoyable puzzle/action experience
-                    designed for players of every age.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-ghost" href="/@lang/games/block-boosters">@m.T("cta.details")</a>
-                </div>
-            </article>
+    </div>
+    <a class="scroll-cue" href="#play" aria-label="Scroll down"><span></span></a>
+</section>
+
+<section class="sec sec-play" id="play">
+    <div class="floaters" aria-hidden="true">
+        <img class="floaty f1" data-depth="0.25" src="~/img/bb/icons/booster-tnt.webp" alt="" width="80" height="80" loading="lazy" />
+        <img class="floaty f2" data-depth="-0.18" src="~/img/bb/icons/star-on.webp" alt="" width="64" height="64" loading="lazy" />
+    </div>
+    <div class="wrap split-2">
+        <div>
+            <span class="kicker reveal">How to play</span>
+            <h2 class="reveal reveal-d1">Three moves, endless destruction</h2>
+            <ol class="steps">
+                <li class="step reveal"><b>1</b><div><h3>Pull</h3><p>Press and drag back. A dotted aiming arc shows where the ball will fly.</p></div></li>
+                <li class="step reveal reveal-d1"><b>2</b><div><h3>Release</h3><p>Lift your finger and the ball flies on a ballistic arc. You choose the angle and the power.</p></div></li>
+                <li class="step reveal reveal-d2"><b>3</b><div><h3>Smash</h3><p>Break every block on the table or knock it off. Fewer shots, more stars!</p></div></li>
+            </ol>
+            <p class="note-soft reveal">Wood, stone, glass, metal, ice and tin: every material has its own weight and toughness. Sliding and spinning tables, obstacle bars and a boss every 25 levels keep you on your toes.</p>
+        </div>
+        <div class="phone-stage reveal reveal-d1">
+            <figure class="phone tilt" data-tilt><img src="~/img/bb/shots/play-forest.webp" alt="A pine forest level: aiming the slingshot at blocks on a table" width="405" height="720" loading="lazy" /></figure>
+            <figure class="phone phone-back" aria-hidden="true"><img src="~/img/bb/shots/play-snow.webp" alt="" width="405" height="720" loading="lazy" /></figure>
+        </div>
+    </div>
+    <div class="wrap">
+        <ul class="stats-row">
+            <li class="reveal"><b>7</b><span>worlds</span></li>
+            <li class="reveal reveal-d1"><b>700</b><span>levels</span></li>
+            <li class="reveal reveal-d2"><b>28</b><span>boss castles</span></li>
+            <li class="reveal reveal-d3"><b>10</b><span>launchers</span></li>
+        </ul>
+    </div>
+</section>
+
+<section class="sec sec-worlds" id="worlds">
+    <div class="wrap">
+        <div class="head center">
+            <span class="kicker reveal">Worlds</span>
+            <h2 class="reveal reveal-d1">From the village to the glaciers: 7 worlds</h2>
+            <p class="lead reveal reveal-d2">100 levels per world and a boss every 25 levels. Break the big boss's heart stone on level 100 to open the gate to the next world.</p>
+        </div>
+        <ul class="worlds">
+            <li class="world reveal" data-tilt><img src="~/img/bb/worlds/w1.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 1</small><h3>Village</h3></div></li>
+            <li class="world reveal reveal-d1" data-tilt><img src="~/img/bb/worlds/w2.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 2</small><h3>Harbor</h3></div></li>
+            <li class="world reveal reveal-d2" data-tilt><img src="~/img/bb/worlds/w3.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 3</small><h3>Volcano</h3></div></li>
+            <li class="world reveal reveal-d3" data-tilt><img src="~/img/bb/worlds/w4.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 4</small><h3>Pine Forest</h3></div></li>
+            <li class="world reveal" data-tilt><img src="~/img/bb/worlds/w5.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 5</small><h3>Desert Caravan</h3></div></li>
+            <li class="world reveal reveal-d1" data-tilt><img src="~/img/bb/worlds/w6.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 6</small><h3>Glacier Valley</h3></div></li>
+            <li class="world reveal reveal-d2" data-tilt><img src="~/img/bb/worlds/w7.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 7</small><h3>Bamboo Garden</h3></div></li>
+        </ul>
+    </div>
+</section>
+
+<section class="sec sec-launchers" id="launchers">
+    <div class="wrap">
+        <div class="head center">
+            <span class="kicker reveal">Launchers</span>
+            <h2 class="reveal reveal-d1">From the Slingshot to the Golden Throne: 10 launchers</h2>
+            <p class="lead reveal reveal-d2">Each launcher shoots differently and has its own edge against certain materials. The strongest is not always the right pick: choose for the level.</p>
+        </div>
+        <ul class="launchers">
+            <li class="launcher reveal" data-tilt><img src="~/img/bb/icons/weapon-sling.webp" alt="" width="160" height="160" loading="lazy" /><h3>Slingshot</h3><p>Everyone's first weapon: pull, release, smash!</p></li>
+            <li class="launcher reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Catapult</h3><p>Heavy shots that shatter wood.</p></li>
+            <li class="launcher reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-cannon.webp" alt="" width="160" height="160" loading="lazy" /><h3>Cannon</h3><p>The hardest hitter: topple towers in one shot.</p></li>
+            <li class="launcher premium reveal" data-tilt><img src="~/img/bb/icons/weapon-ballista.webp" alt="" width="160" height="160" loading="lazy" /><h3>Ballista</h3><p>+1 shot every level.</p></li>
+            <li class="launcher premium reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-pirate-cannon.webp" alt="" width="160" height="160" loading="lazy" /><h3>Pirate Cannon</h3><p>Every shot hits 5% harder.</p></li>
+            <li class="launcher premium reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-ice-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Ice Catapult</h3><p>+1 shot and 3% power.</p></li>
+            <li class="launcher premium reveal" data-tilt><img src="~/img/bb/icons/weapon-robot-arm.webp" alt="" width="160" height="160" loading="lazy" /><h3>Robot Arm</h3><p>Every shot hits 6% harder.</p></li>
+            <li class="launcher premium reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-dragon-mouth.webp" alt="" width="160" height="160" loading="lazy" /><h3>Dragon Mouth</h3><p>+2 shots every level.</p></li>
+            <li class="launcher premium reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-titan-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Titan Catapult</h3><p>8% power and +1 shot.</p></li>
+            <li class="launcher premium reveal reveal-d3" data-tilt><img src="~/img/bb/icons/weapon-golden-throne.webp" alt="" width="160" height="160" loading="lazy" /><h3>Golden Throne</h3><p>+10% gold and +1 shot.</p></li>
+        </ul>
+        <p class="center note-soft reveal">Starred cards are premium launchers: buy once, no upgrades needed.</p>
+    </div>
+</section>
+
+<section class="sec sec-boosters" id="boosters">
+    <div class="wrap">
+        <div class="head center">
+            <span class="kicker reveal">Boosters</span>
+            <h2 class="reveal reveal-d1">Your secret weapon for tough levels</h2>
+            <p class="lead reveal reveal-d2">Pick them before the level, tap them whenever you like in play.</p>
+        </div>
+        <ul class="boosters">
+            <li class="booster reveal"><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>+Balls</h3><p>Extra shots.</p></div></li>
+            <li class="booster reveal reveal-d1"><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Giant ball</h3><p>Your next shot is a giant ball.</p></div></li>
+            <li class="booster reveal reveal-d2"><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>TNT</h3><p>Pull, throw, BOOM! A giant blast.</p></div></li>
+            <li class="booster reveal"><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Lightning</h3><p>Lightning that chains from block to block.</p></div></li>
+            <li class="booster reveal reveal-d1"><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Triple shot</h3><p>Three balls in one shot.</p></div></li>
+            <li class="booster reveal reveal-d2"><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Freeze</h3><p>Blocks turn to ice and shatter like glass.</p></div></li>
+        </ul>
+    </div>
+</section>
+
+<section class="sec sec-castle" id="castle">
+    <div class="wrap split-2">
+        <div class="phone-stage reveal">
+            <figure class="phone tilt" data-tilt><img src="~/img/bb/shots/castle.webp" alt="Castle screen: design your castle and join duels" width="405" height="720" loading="lazy" /></figure>
+            <figure class="phone phone-back" aria-hidden="true"><img src="~/img/bb/shots/tournament.webp" alt="" width="405" height="720" loading="lazy" /></figure>
+        </div>
+        <div>
+            <span class="kicker reveal">Castle · Tournament · Leagues</span>
+            <h2 class="reveal reveal-d1">Build your castle, smash theirs</h2>
+            <ul class="ticks-bb">
+                <li class="reveal"><b>Design your castle:</b> arrange your blocks on the table and build your own fortress.</li>
+                <li class="reveal reveal-d1"><b>Duel:</b> attack real players' castles; every block that falls earns points.</li>
+                <li class="reveal reveal-d2"><b>Weekly tournament:</b> groups of 30, ending Sunday 12:00 (Turkey time). Medals for the top three!</li>
+                <li class="reveal reveal-d3"><b>Leagues:</b> climb up or hold your league; spend medals on new block packs.</li>
+            </ul>
+            <ul class="leagues reveal" aria-label="Leagues">
+                <li><img src="~/img/bb/icons/league-bronze.webp" alt="" width="160" height="160" loading="lazy" /><span>Bronze</span></li>
+                <li><img src="~/img/bb/icons/league-silver.webp" alt="" width="160" height="160" loading="lazy" /><span>Silver</span></li>
+                <li><img src="~/img/bb/icons/league-gold.webp" alt="" width="160" height="160" loading="lazy" /><span>Gold</span></li>
+                <li><img src="~/img/bb/icons/league-diamond.webp" alt="" width="160" height="160" loading="lazy" /><span>Diamond</span></li>
+                <li><img src="~/img/bb/icons/league-champion.webp" alt="" width="160" height="160" loading="lazy" /><span>Champion</span></li>
+            </ul>
         </div>
     </div>
 </section>
 
-<section class="section alt">
+<section class="sec sec-events" id="events">
     <div class="wrap">
-        <div class="head-block center">
-            <span class="eyebrow reveal">Why Boosters Labs</span>
-            <h2 class="reveal reveal-d1">The principles we stand on</h2>
+        <div class="head center">
+            <span class="kicker reveal">Events and leaderboards</span>
+            <h2 class="reveal reveal-d1">A new reason to play every day</h2>
         </div>
-        <div class="grid grid-3 mt-4">
-            <article class="card reveal">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-                <h3>Security first</h3>
-                <p>From design to deployment, security is the default — never an afterthought.</p>
-            </article>
-            <article class="card reveal reveal-d1">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
-                <h3>Simplicity &amp; clarity</h3>
-                <p>We reduce complexity instead of hiding it. Understandable products, predictable behavior.</p>
-            </article>
-            <article class="card reveal reveal-d2">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span>
-                <h3>It should be yours</h3>
-                <p>With on-prem and offline options, you keep full control of your data and infrastructure.</p>
-            </article>
+        <ul class="cards-bb">
+            <li class="card-bb reveal" data-tilt><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><h3>Special-day events</h3><p>Event worlds with their own levels and rewards on special days such as New Year.</p></li>
+            <li class="card-bb reveal reveal-d1" data-tilt><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><h3>Daily reward</h3><p>Log in every day, grow your streak, collect rewards. A surprise gift on your birthday!</p></li>
+            <li class="card-bb reveal reveal-d2" data-tilt><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><h3>Leaderboard</h3><p>Collect stars, climb the leaderboard and claim your reward when the period ends.</p></li>
+            <li class="card-bb reveal reveal-d3" data-tilt><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><h3>Friends</h3><p>Add friends by code, send gifts and see which level everyone is on.</p></li>
+        </ul>
+    </div>
+</section>
+
+<section class="sec sec-gallery" id="gallery">
+    <div class="wrap">
+        <div class="head center">
+            <span class="kicker reveal">Screenshots</span>
+            <h2 class="reveal reveal-d1">Straight from the game</h2>
+        </div>
+    </div>
+    <div class="gallery" tabindex="0" role="region" aria-label="Screenshots (scroll sideways)">
+        <figure class="phone"><img src="~/img/bb/shots/play-harbor.webp" alt="A table on the beach in the Harbor world" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/play-volcano.webp" alt="A Volcano level with TNT stones" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/play-snow.webp" alt="A big structure in a snowy event level" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/lobby.webp" alt="Bamboo Garden world map with a boss level" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/battle.webp" alt="Castle destroyed result screen" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/tournament.webp" alt="Tournament finished reward screen" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/play-forest.webp" alt="A level in the pine forest" width="405" height="720" loading="lazy" /></figure>
+    </div>
+</section>
+
+<section class="sec sec-faq" id="faq">
+    <div class="wrap narrow">
+        <div class="head center">
+            <span class="kicker reveal">FAQ</span>
+            <h2 class="reveal reveal-d1">Frequently asked questions</h2>
+        </div>
+        <div class="faq">
+            <details class="reveal"><summary>Is Block Boosters free?</summary><p>Yes, the game is free to download and play. It contains optional in-app purchases (diamond packs, premium launchers) and ads; watching rewarded ads is entirely optional.</p></details>
+            <details class="reveal"><summary>Which devices will it run on?</summary><p>It is being prepared for Android and iOS. Coming soon to Google Play and the App Store.</p></details>
+            <details class="reveal"><summary>Do I need an internet connection and an account?</summary><p>Yes. Your progress, inventory and purchases are stored on our server, so you sign in with a Booster account and need to be online. Your progress stays safe even if you change phones.</p></details>
+            <details class="reveal"><summary>How do lives refill?</summary><p>You have 5 lives; each lost life refills by itself every 30 minutes. With the unlimited lives booster you can play for a while without waiting.</p></details>
+            <details class="reveal"><summary>Which languages?</summary><p>Turkish and English. More languages are on the way.</p></details>
+            <details class="reveal"><summary>How do I delete my account and data?</summary><p>See <a href="/@lang/legal/delete-account">Account and data deletion</a>. Which data we process and why is explained in the <a href="/@lang/legal/privacy">Privacy Policy</a>.</p></details>
         </div>
     </div>
 </section>
 
-<section class="section navy">
+<section class="sec sec-download" id="download">
     <div class="wrap">
-        <div class="stats">
-            <div class="stat reveal"><b>100%</b><span>On-prem &amp; offline</span></div>
-            <div class="stat reveal reveal-d1"><b>2</b><span>Languages (TR / EN)</span></div>
-            <div class="stat reveal reveal-d2"><b>OIDC</b><span>Standards compliant</span></div>
-            <div class="stat reveal reveal-d3"><b>24/7</b><span>Uninterrupted identity</span></div>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="wrap">
-        <div class="cta-band reveal">
-            <h2>Let's work together</h2>
-            <p class="lead">Reach out to talk about our products, our games, or partnership opportunities.</p>
-            <div class="actions center">
-                <a class="btn btn-primary btn-lg" href="/@lang/contact">@m.T("cta.contact")</a>
-                <a class="btn btn-outline-light btn-lg" href="/@lang/about">@m.T("nav.about")</a>
-            </div>
+        <div class="cta-bb reveal">
+            <img class="cta-logo" src="~/img/bb/logo.webp" alt="" width="720" height="369" loading="lazy" />
+            <h2>Landing in your pocket soon!</h2>
+            <p class="lead">Block Boosters is coming to Android and iOS. Write to us to hear first about the launch, or for partnerships and press.</p>
+            <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
+            <div class="actions center"><a class="btn btn-play btn-lg" href="/@lang/contact">@m.T("cta.contact")</a></div>
         </div>
     </div>
 </section>

@@ -1,0 +1,35 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead"><b>boosterslabs.com çerez kullanmaz.</b> Bu yüzden sitede çerez onay penceresi göstermiyoruz.</p>
+
+<h2>Ne kullanmıyoruz?</h2>
+<ul>
+    <li>Analiz ya da istatistik araçları (ör. Google Analytics) yok,</li>
+    <li>reklam, yeniden hedefleme ya da sosyal medya izleme pikselleri yok,</li>
+    <li>tarayıcınızın yerel depolamasına (localStorage, sessionStorage) bilgi yazılmaz,</li>
+    <li>yazı tipleri, kütüphaneler ve görseller kendi sunucumuzdan gelir; üçüncü taraf sunucularına istek gönderilmez.</li>
+</ul>
+
+<h2>Altyapı</h2>
+<p>
+    Site, ağ güvenliği için Cloudflare üzerinden sunulur. Cloudflare, kötü amaçlı trafiği ayırt etmek gibi güvenlik amaçlarıyla
+    kesinlikle gerekli bir çerez (ör. <code>__cf_bm</code>) yerleştirebilir; bu çerez sizi tanımlamak ya da reklam için kullanılmaz.
+    Sunucularımız sitenin işletilmesi için standart erişim kayıtları (IP adresi, zaman, istenen sayfa) tutabilir.
+</p>
+
+<h2>Oyun</h2>
+<p>
+    Bu sayfa web sitesini kapsar. Block Boosters mobil oyununda reklam ağlarının ve hizmet sağlayıcılarının kullandığı
+    tanımlayıcılar (ör. reklam kimliği) <a href="/@lang/legal/privacy">Gizlilik Politikası</a>'nda anlatılır.
+</p>
+
+<h2>İletişim</h2>
+<p>Sorularınız için: @LegalHtml.Email(L.Email)</p>
+
+</div>
+</article>

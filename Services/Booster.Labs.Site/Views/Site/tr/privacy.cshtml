@@ -1,0 +1,186 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    Bu politika, <b>Block Boosters</b> mobil oyununu (Android ve iOS) ve bağlı hizmetleri (oyun sunucusu, Booster hesabı,
+    bu web sitesi) kullanırken kişisel verilerinizin nasıl işlendiğini anlatır. Türkiye'deki kullanıcılar için ayrıntılı
+    yasal bilgilendirme <a href="/@lang/legal/kvkk">KVKK Aydınlatma Metni</a>'ndedir.
+</p>
+
+<h2 id="sorumlu">1. Veri sorumlusu</h2>
+<p>
+    Block Boosters, "Boosters Labs" marka adıyla faaliyet gösteren bireysel geliştirici tarafından sunulur (şirket değildir).
+</p>
+<ul class="kv">
+    <li><span>Veri sorumlusu</span><b>@LegalHtml.Value(L.ControllerName)</b></li>
+    <li><span>Adres</span><b>@LegalHtml.Value(L.Address)</b></li>
+    <li><span>E-posta</span><b>@LegalHtml.Email(L.Email)</b></li>
+    <li><span>KEP</span><b>@LegalHtml.Value(L.Kep)</b></li>
+</ul>
+
+<h2 id="veriler">2. Hangi verileri işliyoruz?</h2>
+
+<h3>2.1 Hesap ve giriş (Booster hesabı)</h3>
+<p>
+    Oyuna giriş zorunludur; misafir modu yoktur. Giriş, yine Boosters Labs tarafından işletilen <b>Booster hesabı</b>
+    (auth.boosterslabs.com) ile yapılır. Hesap açarken ve girişte e-posta adresiniz, adınız (profil bilgisi) ve parolanız
+    (yalnızca geri döndürülemez özet olarak) işlenir. Güvenlik amacıyla giriş olaylarında giriş yöntemi, IP adresi ve tarayıcı/cihaz
+    bilgisi (user agent) kaydedilir. Oyun sunucusu adınızı ve e-postanızı ayrıca saklamaz; sizi yalnızca hesap kimliğinizle
+    (rastgele bir tanımlayıcı) tanır.
+</p>
+
+<h3>2.2 Oyun profili</h3>
+<ul>
+    <li><b>Görünen ad:</b> başta "Oyuncu" + arkadaş kodunuz olarak atanır, istediğiniz zaman değiştirebilirsiniz. Avatarınız bu addan çizilir; fotoğraf yüklenmez.</li>
+    <li><b>Arkadaş kodu:</b> rastgele 6 karakterlik kod; arkadaş eklemek için kullanılır.</li>
+    <li><b>Doğum tarihi (gün, ay, yıl), isteğe bağlı:</b> doğum gününüzde ödül (altın ve sınırsız can) vermek ve arkadaşlarınıza
+        "bugün doğum günü" bildirimi göstermek için. Arkadaşlarınız yalnızca bugün doğum gününüz olduğunu görür, tarihi görmez.
+        Yıl, tarihin geçerli olduğunu denetlemek için alınır. Doğum tarihini girmeden de oynayabilirsiniz.</li>
+</ul>
+
+<h3>2.3 Oyun ilerlemesi ve envanter</h3>
+<p>
+    Açtığınız bölümler, yıldızlar, bölüm denemeleri (atış sayısı, kullanılan güçlendiriciler, kazanılan altın, zaman),
+    altın, elmas, bilet, madalya ve can bakiyeleri, günlük giriş serisi, sahip olduğunuz atıcılar, toplar, güçlendiriciler ve
+    kale blokları, tasarladığınız kale düzeni ve oyun içi harcama kayıtları. Bu veriler ilerlemenizin kaybolmaması ve farklı
+    cihazlardan oynayabilmeniz için sunucuda tutulur.
+</p>
+
+<h3>2.4 Sosyal özellikler, turnuva ve sıralama</h3>
+<p>
+    Arkadaşlıklar, arkadaşlık istekleri, gönderilen ve alınan hediyeler, davet bilgisi, oyun içi gelen kutusu mesajları,
+    turnuva ve lig kayıtları (puan, sıra, saldırılar) ve sıralama puanları. <b>Görünen adınız, arkadaş kodunuz, kale düzeniniz ve
+    sıralama/turnuva sonuçlarınız diğer oyunculara görünür.</b>
+</p>
+
+<h3>2.5 Satın almalar</h3>
+<p>
+    Uygulama içi satın almalarda ödemeyi <b>Google Play</b> ya da <b>Apple App Store</b> alır; kart bilgileriniz bize hiç ulaşmaz.
+    Satın almayı doğrulamak ve ürünü hesabınıza eklemek için mağazanın verdiği işlem numarasını (Google'da işlem anahtarının
+    geri döndürülemez özeti), sipariş numarasını, ürünü, fiyatı ve para birimini, tarihi ve iade bilgisini saklarız.
+    Web üzerinden ödeme sunulduğunda ödeme <b>PayTR</b> üzerinden alınır; ödeme sayfası için e-posta adresiniz ve IP adresiniz
+    PayTR'a iletilir, kart bilgileri PayTR'da kalır ve bu bilgileri biz saklamayız.
+</p>
+
+<h3>2.6 Reklamlar</h3>
+<p>
+    Oyun ücretsizdir ve reklam gösterir. Reklamlar şu reklam ağları ve aracılık (mediation) hizmetleri üzerinden sunulur:
+    <b>Unity LevelPlay (ironSource)</b> ve Unity Ads, <b>Google AdMob</b>, <b>AppLovin MAX</b> ve <b>Meta Audience Network</b>.
+    Bu ağlar reklam göstermek, ölçmek ve dolandırıcılığı önlemek için cihazınızdan reklam kimliği (Android reklam kimliği /
+    Apple IDFA, izin verdiyseniz), IP adresi, cihaz modeli, işletim sistemi, dil, uygulama bilgisi ve reklam etkileşimleri gibi
+    verileri kendi politikalarına göre toplar. Ödüllü reklamın gerçekten izlendiğini doğrulamak için reklam ağına oyuncu
+    kimliğinizi (rastgele tanımlayıcı) iletiriz. Kendi sunucumuzda reklam olaylarını (reklam türü, ağ, platform, sonuç) ve
+    bağlantınızın ülkesini kaydederiz.
+</p>
+<p>
+    Kişiselleştirilmiş reklamları cihaz ayarlarınızdan sınırlayabilirsiniz: Android'de Ayarlar ▸ Google ▸ Reklamlar bölümünden
+    reklam kimliğinizi silebilir ya da sıfırlayabilirsiniz; iOS'ta "Uygulamaların izleme isteğinde bulunmasına izin ver" kapalıysa
+    IDFA paylaşılmaz. Reklam ağlarının gizlilik politikaları:
+    <a href="https://unity.com/legal/game-player-and-app-user-privacy-policy" rel="noopener">Unity / ironSource</a>,
+    <a href="https://policies.google.com/privacy" rel="noopener">Google</a>,
+    <a href="https://www.applovin.com/privacy/" rel="noopener">AppLovin</a>,
+    <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Meta</a>.
+</p>
+
+<h3>2.7 Bildirimler ve cihaz</h3>
+<p>
+    Bildirimlere izin verirseniz cihazınızın bildirim anahtarını (iOS'ta Apple Push Notification service, Android'de Firebase
+    Cloud Messaging), platformu (Android/iOS) ve bildirim dilini saklarız; hesap başına en fazla 5 cihaz tutulur. Oturumu
+    kapattığınızda ya da anahtar geçersizleştiğinde silinir. Bildirimleri cihaz ayarlarından istediğiniz an kapatabilirsiniz.
+</p>
+
+<h3>2.8 Ekran kaydı ve paylaşım</h3>
+<p>
+    Oyundaki kayıt düğmesiyle alınan video (ses yok) yalnızca cihazınızda geçici olarak saklanır; biz almayız. Videoyu ya da
+    ekran görüntüsünü yalnızca siz, işletim sisteminin paylaşım menüsüyle seçtiğiniz uygulamaya gönderebilirsiniz.
+</p>
+
+<h3>2.9 Sunucu kayıtları</h3>
+<p>
+    Hizmetin güvenliği, kötüye kullanımın (ör. aşırı istek) önlenmesi ve hataların giderilmesi için sunucularımız IP adresi,
+    istek zamanı ve hata bilgisi içeren teknik kayıtlar tutar. Bu kayıtlar @LegalHtml.Value(L.LogRetentionDays) gün saklanır, sonra silinir.
+    Oyunda üçüncü taraf analiz ya da çökme raporlama aracı kullanılmaz.
+</p>
+
+<h3>2.10 Destek</h3>
+<p>Bize e-postayla yazdığınızda e-posta adresiniz ve mesajınız, talebinizi yanıtlamak için işlenir.</p>
+
+<h2 id="amaclar">3. Amaçlar ve hukuki sebepler</h2>
+<ul>
+    <li><b>Oyunu sunmak</b> (hesap, ilerleme, envanter, sosyal özellikler, turnuva, bildirim): sözleşmenin kurulması ve ifası.</li>
+    <li><b>Satın almaları doğrulamak ve kayıtlarını tutmak</b>: sözleşmenin ifası ve yasal yükümlülükler (vergi/muhasebe).</li>
+    <li><b>Reklam göstermek ve ödüllü reklamı doğrulamak</b>: oyunun ücretsiz sunulabilmesindeki meşru menfaat; kişiselleştirilmiş
+        reklam için mevzuatın gerektirdiği durumlarda izniniz.</li>
+    <li><b>Güvenlik, hile ve dolandırıcılığın önlenmesi</b>: meşru menfaat.</li>
+    <li><b>Doğum günü ödülü</b>: doğum tarihini kendiniz girdiğinizde, oyun içi hizmetin ifası.</li>
+</ul>
+
+<h2 id="aktarim">4. Verileri kimlerle paylaşıyoruz?</h2>
+<p>Verilerinizi satmayız. Yalnızca hizmeti sunmak için gereken ölçüde şu alıcılarla paylaşılır:</p>
+<ul>
+    <li><b>Altyapı:</b> sunucu barındırma (@LegalHtml.Value(L.HostingLocation)), Cloudflare (ağ güvenliği ve bağlantı), Bunny CDN (oyun içeriği dağıtımı).</li>
+    <li><b>Mağazalar ve ödeme:</b> Google, Apple, PayTR (web ödemesi sunulduğunda).</li>
+    <li><b>Reklam ağları:</b> Unity/ironSource, Google, AppLovin, Meta (bölüm 2.6).</li>
+    <li><b>Bildirim:</b> Apple (APNs), Google (Firebase Cloud Messaging).</li>
+    <li><b>Diğer oyuncular:</b> görünen ad, arkadaş kodu, kale düzeni, turnuva ve sıralama sonuçları.</li>
+    <li><b>Yetkili kurumlar:</b> yasal bir zorunluluk olduğunda.</li>
+</ul>
+<p>
+    Bu hizmet sağlayıcıların bir kısmı yurt dışındadır (ör. ABD, AB). Yurt dışına aktarım, yürürlükteki mevzuatın öngördüğü
+    güvencelerle (ör. standart sözleşmeler) ve gerektiğinde izninize dayanılarak yapılır.
+</p>
+
+<h2 id="sure">5. Ne kadar süre saklıyoruz?</h2>
+<ul>
+    <li><b>Hesap, profil, ilerleme ve envanter:</b> hesabınız açık olduğu sürece; silme talebinizle silinir.</li>
+    <li><b>Gelen kutusu mesajları:</b> 30 gün sonra otomatik silinir (hesap başına en fazla 100 mesaj).</li>
+    <li><b>Turnuva kayıtları:</b> turnuva bitiminden 14 gün sonra silinir; alınmayan ödüller bu sürede düşer.</li>
+    <li><b>Sıralama dönem ödülleri:</b> dönem bitiminden 14 gün sonra silinir; geçmiş dönem puanları dönem değişince silinir.</li>
+    <li><b>Bildirim anahtarları:</b> oturum kapatılınca ya da geçersizleşince silinir.</li>
+    <li><b>Satın alma ve ödeme kayıtları:</b> vergi ve ticaret mevzuatının öngördüğü süre boyunca (vergi kayıtları için en az 5 yıl), hesabınız silinse de.</li>
+    <li><b>Sunucu kayıtları:</b> @LegalHtml.Value(L.LogRetentionDays) gün.</li>
+</ul>
+
+<h2 id="cocuklar">6. Çocuklar</h2>
+<p>
+    Block Boosters'ın içeriği her yaşa uygundur, ancak hizmet <b>13 yaşın altındaki çocuklara yönelik değildir</b> ve reklam
+    içerir. 13 yaşından küçükler (ya da kendi ülkelerinde dijital rıza yaşının altındakiler) oyunu yalnızca ebeveyninin veya
+    vasisinin izniyle ve gözetiminde kullanmalıdır. 13 yaşından küçük bir çocuğun ebeveyn izni olmadan veri paylaştığını fark
+    edersek hesabı ve verileri sileriz. Ebeveynler @LegalHtml.Email(L.Email) adresine yazabilir.
+</p>
+
+<h2 id="haklar">7. Haklarınız</h2>
+<p>
+    Verilerinize erişme, düzeltilmesini, silinmesini ya da işlenmesinin kısıtlanmasını isteme, itiraz etme, verilerinizi
+    taşınabilir biçimde alma ve izninizi geri çekme haklarına sahipsiniz. Görünen adınızı ve doğum tarihinizi oyun içinden
+    değiştirebilirsiniz. Hesabınızı silmek için <a href="/@lang/legal/delete-account">Hesap ve veri silme</a> sayfasındaki
+    adımları izleyin. Diğer talepler için @LegalHtml.Email(L.Email) adresine, hesabınıza kayıtlı e-posta adresinden yazın;
+    en geç 30 gün içinde yanıt veririz. Türkiye'de Kişisel Verileri Koruma Kurulu'na, Avrupa Ekonomik Alanı'nda kendi
+    ülkenizdeki veri koruma otoritesine şikâyette bulunabilirsiniz.
+</p>
+
+<h2 id="guvenlik">8. Güvenlik</h2>
+<p>
+    Uygulama ile sunucular arasındaki bütün trafik şifreli (HTTPS) iletilir. Veritabanına yalnızca sunucu servisleri erişir;
+    oyun istemcisi veritabanına doğrudan bağlanmaz. Satın almalar ve reklam ödülleri sunucuda doğrulanır. Hiçbir sistem
+    tamamen risksiz değildir; bir ihlal olursa mevzuatın gerektirdiği bildirimleri yaparız.
+</p>
+
+<h2 id="web">9. Bu web sitesi</h2>
+<p>
+    boosterslabs.com çerez kullanmaz, analiz veya reklam izleyicisi içermez; ayrıntılar <a href="/@lang/legal/cookies">Çerez bilgisi</a>
+    sayfasında. Sitenin barındırılması için sunucularımız standart erişim kayıtları tutabilir.
+</p>
+
+<h2 id="degisiklik">10. Değişiklikler</h2>
+<p>
+    Bu politikayı oyun ve mevzuat değiştikçe güncelleyebiliriz. Güncel sürüm her zaman bu sayfadadır; önemli değişiklikleri
+    oyun içinde de duyururuz. Sayfanın başındaki tarih son güncellemeyi gösterir.
+</p>
+
+</div>
+</article>

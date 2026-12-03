@@ -1,0 +1,108 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") madde 10 ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak
+    Usul ve Esaslar Hakkında Tebliğ uyarınca, <b>Block Boosters</b> oyunu ve bağlı hizmetleri kapsamında kişisel verilerinizin
+    işlenmesine ilişkin sizi bilgilendiririz. Ayrıntılar için <a href="/@lang/legal/privacy">Gizlilik Politikası</a>'na bakınız.
+</p>
+
+<h2>1. Veri sorumlusu</h2>
+<ul class="kv">
+    <li><span>Veri sorumlusu</span><b>@LegalHtml.Value(L.ControllerName)</b> ("Boosters Labs" marka adıyla faaliyet gösteren gerçek kişi)</li>
+    <li><span>Adres</span><b>@LegalHtml.Value(L.Address)</b></li>
+    <li><span>E-posta</span><b>@LegalHtml.Email(L.Email)</b></li>
+    <li><span>KEP</span><b>@LegalHtml.Value(L.Kep)</b></li>
+</ul>
+
+<h2>2. İşlenen kişisel veri kategorileri</h2>
+<div class="table-wrap">
+<table>
+    <thead><tr><th>Kategori</th><th>Veriler</th></tr></thead>
+    <tbody>
+        <tr><td>Kimlik</td><td>Ad (Booster hesabı profili), görünen ad, arkadaş kodu, doğum tarihi (isteğe bağlı)</td></tr>
+        <tr><td>İletişim</td><td>E-posta adresi (Booster hesabı; destek yazışmaları)</td></tr>
+        <tr><td>Müşteri işlem</td><td>Oyun ilerlemesi, envanter ve bakiyeler, oyun içi harcamalar, hediyeler, arkadaşlıklar, gelen kutusu, turnuva ve sıralama kayıtları</td></tr>
+        <tr><td>Finans</td><td>Satın alma kayıtları: mağaza işlem ve sipariş numarası, ürün, tutar, para birimi, iade bilgisi (kart bilgisi işlenmez)</td></tr>
+        <tr><td>İşlem güvenliği</td><td>Hesap kimliği, parola özeti, giriş kayıtları, IP adresi, tarayıcı/cihaz bilgisi, sunucu ve hata kayıtları</td></tr>
+        <tr><td>Pazarlama</td><td>Reklam kimliği ve reklam etkileşimleri (reklam ağları aracılığıyla), reklam olayları, bağlantı ülkesi</td></tr>
+        <tr><td>Cihaz</td><td>Bildirim anahtarı, platform, bildirim dili</td></tr>
+    </tbody>
+</table>
+</div>
+
+<h2>3. İşleme amaçları</h2>
+<ul>
+    <li>Üyelik ve oturum işlemlerinin yürütülmesi, oyun hizmetinin sunulması ve ilerlemenin saklanması,</li>
+    <li>sosyal özelliklerin (arkadaşlar, hediyeler, turnuva, lig, sıralama) ve oyun içi bildirimlerin sağlanması,</li>
+    <li>uygulama içi satın almaların doğrulanması, faturalandırma/muhasebe ve iade süreçlerinin yürütülmesi,</li>
+    <li>reklam gösterilmesi ve ödüllü reklamların doğrulanması,</li>
+    <li>doğum günü ödülünün verilmesi,</li>
+    <li>bilgi güvenliği, hile ve dolandırıcılığın önlenmesi, hataların giderilmesi,</li>
+    <li>talep ve şikâyetlerin yanıtlanması, mevzuattan doğan yükümlülüklerin yerine getirilmesi ve yetkili kurumlara bilgi verilmesi.</li>
+</ul>
+
+<h2>4. Toplama yöntemi ve hukuki sebepler</h2>
+<p>
+    Kişisel verileriniz; mobil uygulama, Booster hesap sayfaları, oyun sunucuları, uygulama mağazaları, ödeme kuruluşu ve reklam
+    ağları aracılığıyla elektronik ortamda, otomatik yollarla toplanır. Hukuki sebepler (KVKK m.5/2):
+</p>
+<ul>
+    <li><b>(c) sözleşmenin kurulması veya ifası:</b> hesap, oyun hizmeti, ilerleme, sosyal özellikler, satın almaların teslimi, doğum günü ödülü;</li>
+    <li><b>(ç) hukuki yükümlülük:</b> satın alma ve ödeme kayıtlarının vergi mevzuatına göre saklanması;</li>
+    <li><b>(e) bir hakkın tesisi, kullanılması veya korunması:</b> uyuşmazlık ve iade süreçleri;</li>
+    <li><b>(f) meşru menfaat:</b> güvenlik kayıtları, hile/dolandırıcılık önleme, reklam gösterimi ve doğrulaması;</li>
+    <li><b>m.5/1 açık rıza:</b> mevzuatın rıza aradığı durumlarda kişiselleştirilmiş reklam ve rızaya dayalı yurt dışı aktarım.</li>
+</ul>
+
+<h2>5. Aktarım</h2>
+<p>
+    Kişisel verileriniz, yukarıdaki amaçlarla sınırlı olarak; barındırma ve altyapı hizmeti sağlayıcılarına
+    (@LegalHtml.Value(L.HostingLocation), Cloudflare, Bunny CDN), uygulama mağazalarına (Google, Apple), ödeme kuruluşuna (PayTR,
+    web ödemesi sunulduğunda), reklam ağlarına (Unity/ironSource, Google AdMob, AppLovin, Meta), bildirim hizmetlerine (Apple APNs,
+    Google Firebase Cloud Messaging) ve kanunen yetkili kamu kurumlarına aktarılabilir. Görünen ad, arkadaş kodu, kale düzeni,
+    turnuva ve sıralama sonuçları oyunun doğası gereği diğer oyunculara gösterilir.
+</p>
+<p>
+    Bu alıcıların bir kısmı yurt dışında bulunduğundan veriler, KVKK m.9'da öngörülen usullere (Kurul'un ilan ettiği standart
+    sözleşmeler ve bildirimi, uygun güvenceler ya da gerekli hallerde açık rıza) uygun olarak yurt dışına aktarılır.
+</p>
+
+<h2>6. Saklama süreleri</h2>
+<p>
+    Veriler, işleme amacının gerektirdiği süre boyunca saklanır ve sonra silinir, yok edilir ya da anonim hâle getirilir: hesap ve
+    oyun verileri hesap silinene kadar; gelen kutusu mesajları 30 gün; turnuva kayıtları turnuva bitiminden 14 gün sonrasına kadar;
+    sıralama dönem ödülleri dönem bitiminden 14 gün sonrasına kadar; sunucu kayıtları @LegalHtml.Value(L.LogRetentionDays) gün;
+    satın alma ve ödeme kayıtları vergi mevzuatının öngördüğü süre (en az 5 yıl).
+</p>
+
+<h2>7. KVKK madde 11 kapsamındaki haklarınız</h2>
+<p>Veri sorumlusuna başvurarak:</p>
+<ul>
+    <li>kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme,</li>
+    <li>işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+    <li>yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+    <li>eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+    <li>KVKK m.7 çerçevesinde silinmesini veya yok edilmesini isteme,</li>
+    <li>düzeltme, silme ve yok etme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+    <li>münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme,</li>
+    <li>kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+</ul>
+<p>haklarına sahipsiniz.</p>
+
+<h2>8. Başvuru yöntemi</h2>
+<p>
+    Başvurularınızı, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak; Türkçe ve yazılı olarak
+    @LegalHtml.Value(L.Address) adresine, KEP ile @LegalHtml.Value(L.Kep) adresine ya da Booster hesabınızda kayıtlı e-posta
+    adresinizden @LegalHtml.Email(L.Email) adresine iletebilirsiniz. Başvuruda ad soyad, (Türk vatandaşıysanız) T.C. kimlik numarası,
+    tebligat adresi, varsa e-posta adresi ve talebinizin konusu bulunmalıdır. Başvurunuz en geç 30 gün içinde ücretsiz sonuçlandırılır;
+    işlemin ayrıca bir maliyet gerektirmesi hâlinde Kurul'ca belirlenen tarife uygulanabilir. Başvurunuzun reddedilmesi, cevabın
+    yetersiz bulunması veya süresinde cevap verilmemesi hâlinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz.
+</p>
+
+</div>
+</article>
