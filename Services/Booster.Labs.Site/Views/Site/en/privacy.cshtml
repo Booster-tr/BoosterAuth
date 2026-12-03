@@ -1,0 +1,180 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    This policy explains how your personal data is processed when you use the <b>Block Boosters</b> mobile game (Android and iOS)
+    and its related services (game server, Booster account, this website). Users in Türkiye can find the detailed statutory
+    notice in the <a href="/@lang/legal/kvkk">Privacy notice under Turkish law</a>.
+</p>
+
+<h2 id="controller">1. Data controller</h2>
+<p>Block Boosters is provided by an individual developer trading under the brand name "Boosters Labs" (not a company).</p>
+<ul class="kv">
+    <li><span>Controller</span><b>@LegalHtml.Value(L.ControllerName)</b></li>
+    <li><span>Address</span><b>@LegalHtml.Value(L.Address)</b></li>
+    <li><span>Email</span><b>@LegalHtml.Email(L.Email)</b></li>
+    <li><span>Registered email (KEP)</span><b>@LegalHtml.Value(L.Kep)</b></li>
+</ul>
+
+<h2 id="data">2. What data do we process?</h2>
+
+<h3>2.1 Account and sign-in (Booster account)</h3>
+<p>
+    Signing in is required; there is no guest mode. You sign in with a <b>Booster account</b> (auth.boosterslabs.com), also operated
+    by Boosters Labs. When you create an account and sign in, your email address, your name (profile information) and your password
+    (stored only as an irreversible hash) are processed. For security, sign-in events record the sign-in method, IP address and
+    browser/device information (user agent). The game server does not keep a separate copy of your name or email; it knows you only
+    by your account identifier (a random ID).
+</p>
+
+<h3>2.2 Game profile</h3>
+<ul>
+    <li><b>Display name:</b> initially "Oyuncu" (Player) plus your friend code; you can change it any time. Your avatar is drawn from this name; no photo is uploaded.</li>
+    <li><b>Friend code:</b> a random 6-character code used to add friends.</li>
+    <li><b>Date of birth (day, month, year), optional:</b> used to give you a birthday reward (gold and unlimited lives) and to show your
+        friends a "birthday today" notice. Friends only see that today is your birthday, not the date. The year is used to validate the date.
+        You can play without entering it.</li>
+</ul>
+
+<h3>2.3 Game progress and inventory</h3>
+<p>
+    Levels unlocked, stars, level attempts (shots, boosters used, gold earned, time), balances of gold, diamonds, tickets, medals and
+    lives, daily login streak, the launchers, balls, boosters and castle blocks you own, your castle layout and in-game spending records.
+    This is stored on our server so your progress is never lost and you can play on different devices.
+</p>
+
+<h3>2.4 Social features, tournaments and leaderboards</h3>
+<p>
+    Friendships, friend requests, gifts sent and received, invitation details, in-game inbox messages, tournament and league records
+    (points, rank, attacks) and leaderboard scores. <b>Your display name, friend code, castle layout and leaderboard/tournament results
+    are visible to other players.</b>
+</p>
+
+<h3>2.5 Purchases</h3>
+<p>
+    In-app purchases are paid through <b>Google Play</b> or the <b>Apple App Store</b>; your card details never reach us. To verify a
+    purchase and add it to your account we store the transaction ID provided by the store (for Google, an irreversible hash of the
+    purchase token), the order number, product, price and currency, date and refund status. Where web payment is offered, it is
+    processed by <b>PayTR</b>; your email address and IP address are passed to PayTR for the payment page, card data stays with PayTR
+    and we do not store these details.
+</p>
+
+<h3>2.6 Advertising</h3>
+<p>
+    The game is free and shows ads, served through these ad networks and mediation services: <b>Unity LevelPlay (ironSource)</b> and
+    Unity Ads, <b>Google AdMob</b>, <b>AppLovin MAX</b> and <b>Meta Audience Network</b>. Under their own policies these networks collect
+    data such as the advertising ID (Android advertising ID / Apple IDFA if you allow it), IP address, device model, operating system,
+    language, app information and ad interactions in order to serve and measure ads and prevent fraud. To verify that a rewarded ad was
+    really watched we pass your player ID (a random identifier) to the ad network. On our own server we log ad events (ad type, network,
+    platform, result) and the country of your connection.
+</p>
+<p>
+    You can limit personalised ads in your device settings: on Android, delete or reset your advertising ID under Settings ▸ Google ▸ Ads;
+    on iOS the IDFA is not shared while "Allow Apps to Request to Track" is off. Ad network privacy policies:
+    <a href="https://unity.com/legal/game-player-and-app-user-privacy-policy" rel="noopener">Unity / ironSource</a>,
+    <a href="https://policies.google.com/privacy" rel="noopener">Google</a>,
+    <a href="https://www.applovin.com/privacy/" rel="noopener">AppLovin</a>,
+    <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Meta</a>.
+</p>
+
+<h3>2.7 Notifications and device</h3>
+<p>
+    If you allow notifications we store your device's push token (Apple Push Notification service on iOS, Firebase Cloud Messaging on
+    Android), the platform (Android/iOS) and the notification language; at most 5 devices are kept per account. The token is deleted when
+    you sign out or when it becomes invalid. You can turn notifications off at any time in your device settings.
+</p>
+
+<h3>2.8 Screen recording and sharing</h3>
+<p>
+    Videos recorded with the in-game record button (no audio) are kept only temporarily on your device; we never receive them. Only you
+    can send a video or screenshot to an app of your choice through the operating system's share sheet.
+</p>
+
+<h3>2.9 Server logs</h3>
+<p>
+    For security, abuse prevention (e.g. excessive requests) and troubleshooting, our servers keep technical logs containing IP address,
+    request time and error details. These logs are kept for @LegalHtml.Value(L.LogRetentionDays) days and then deleted. The game does not use third-party analytics
+    or crash-reporting tools.
+</p>
+
+<h3>2.10 Support</h3>
+<p>When you email us, your email address and message are processed to answer your request.</p>
+
+<h2 id="purposes">3. Purposes and legal bases</h2>
+<ul>
+    <li><b>Providing the game</b> (account, progress, inventory, social features, tournaments, notifications): performance of a contract.</li>
+    <li><b>Verifying and recording purchases</b>: performance of a contract and legal obligations (tax/accounting).</li>
+    <li><b>Showing ads and verifying rewarded ads</b>: our legitimate interest in offering the game for free; your consent for personalised
+        advertising where the law requires it.</li>
+    <li><b>Security and preventing cheating and fraud</b>: legitimate interest.</li>
+    <li><b>Birthday reward</b>: when you enter your date of birth yourself, to provide that in-game feature.</li>
+</ul>
+
+<h2 id="sharing">4. Who do we share data with?</h2>
+<p>We do not sell your data. It is shared only as needed to run the service, with:</p>
+<ul>
+    <li><b>Infrastructure:</b> server hosting (@LegalHtml.Value(L.HostingLocation)), Cloudflare (network security and connectivity), Bunny CDN (game content delivery).</li>
+    <li><b>Stores and payments:</b> Google, Apple, PayTR (where web payment is offered).</li>
+    <li><b>Ad networks:</b> Unity/ironSource, Google, AppLovin, Meta (section 2.6).</li>
+    <li><b>Notifications:</b> Apple (APNs), Google (Firebase Cloud Messaging).</li>
+    <li><b>Other players:</b> display name, friend code, castle layout, tournament and leaderboard results.</li>
+    <li><b>Authorities:</b> where required by law.</li>
+</ul>
+<p>
+    Some of these providers are located abroad (e.g. the USA, the EU). International transfers rely on the safeguards provided by
+    applicable law (e.g. standard contractual clauses) and, where required, on your consent.
+</p>
+
+<h2 id="retention">5. How long do we keep data?</h2>
+<ul>
+    <li><b>Account, profile, progress and inventory:</b> while your account exists; deleted on your deletion request.</li>
+    <li><b>Inbox messages:</b> deleted automatically after 30 days (at most 100 per account).</li>
+    <li><b>Tournament records:</b> deleted 14 days after the tournament ends; unclaimed rewards expire within that time.</li>
+    <li><b>Leaderboard period rewards:</b> deleted 14 days after the period ends; past period scores are deleted when the period rolls over.</li>
+    <li><b>Push tokens:</b> deleted on sign-out or when invalid.</li>
+    <li><b>Purchase and payment records:</b> for the period required by tax and commercial law (at least 5 years for tax records), even if the account is deleted.</li>
+    <li><b>Server logs:</b> @LegalHtml.Value(L.LogRetentionDays) days.</li>
+</ul>
+
+<h2 id="children">6. Children</h2>
+<p>
+    Block Boosters' content is suitable for all ages, but the service is <b>not directed at children under 13</b> and contains ads.
+    Children under 13 (or under the age of digital consent in their country) should only use the game with the permission and
+    supervision of a parent or guardian. If we learn that a child under 13 has shared data without parental permission, we will delete
+    the account and its data. Parents can write to @LegalHtml.Email(L.Email).
+</p>
+
+<h2 id="rights">7. Your rights</h2>
+<p>
+    You have the right to access your data, to ask for it to be corrected, deleted or restricted, to object, to receive it in a portable
+    format and to withdraw consent. You can change your display name and date of birth in the game. To delete your account follow the
+    steps on <a href="/@lang/legal/delete-account">Account and data deletion</a>. For other requests write to @LegalHtml.Email(L.Email)
+    from the email address registered to your account; we reply within 30 days. You may complain to the Turkish Personal Data
+    Protection Authority (KVKK) or, in the European Economic Area, to your local data protection authority.
+</p>
+
+<h2 id="security">8. Security</h2>
+<p>
+    All traffic between the app and our servers is encrypted (HTTPS). Only server services access the database; the game client never
+    connects to it directly. Purchases and ad rewards are verified on the server. No system is risk-free; in the event of a breach we
+    make the notifications required by law.
+</p>
+
+<h2 id="web">9. This website</h2>
+<p>
+    boosterslabs.com does not use cookies and contains no analytics or advertising trackers; see <a href="/@lang/legal/cookies">Cookie
+    information</a>. Our servers may keep standard access logs to host the site.
+</p>
+
+<h2 id="changes">10. Changes</h2>
+<p>
+    We may update this policy as the game and the law change. The current version is always on this page and significant changes are
+    also announced in the game. The date at the top shows the last update.
+</p>
+
+</div>
+</article>

@@ -1,0 +1,61 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    This is a short English summary of the notice we give under Article 10 of the Turkish Personal Data Protection Law No. 6698
+    ("KVKK"). The binding text is the <a href="/tr/legal/kvkk" hreflang="tr" lang="tr">Turkish version</a>. For full details of our
+    processing see the <a href="/@lang/legal/privacy">Privacy Policy</a>.
+</p>
+
+<h2>1. Data controller</h2>
+<ul class="kv">
+    <li><span>Controller</span><b>@LegalHtml.Value(L.ControllerName)</b> (a natural person trading as "Boosters Labs")</li>
+    <li><span>Address</span><b>@LegalHtml.Value(L.Address)</b></li>
+    <li><span>Email</span><b>@LegalHtml.Email(L.Email)</b></li>
+    <li><span>Registered email (KEP)</span><b>@LegalHtml.Value(L.Kep)</b></li>
+</ul>
+
+<h2>2. Data, purposes and legal bases</h2>
+<p>
+    We process identity data (account name, display name, friend code, optional date of birth), contact data (email), customer
+    transaction data (progress, inventory, gifts, friendships, tournaments, leaderboards), financial data (store transaction records;
+    no card data), transaction security data (account ID, password hash, sign-in records, IP address, logs), marketing data (advertising
+    ID and ad interactions via ad networks) and device data (push token, platform, language).
+</p>
+<p>
+    We process them to provide the game and its social features, verify purchases and keep accounting records, show ads and verify
+    rewarded ads, give the birthday reward, keep the service secure and answer requests. Legal bases under KVKK Art. 5/2: (c) performance
+    of a contract, (ç) legal obligation, (e) establishing or defending rights, (f) legitimate interest; and explicit consent (Art. 5/1)
+    where the law requires it.
+</p>
+
+<h2>3. Transfers</h2>
+<p>
+    Data may be transferred to hosting and infrastructure providers (@LegalHtml.Value(L.HostingLocation), Cloudflare, Bunny CDN), app stores
+    (Google, Apple), PayTR (where web payment is offered), ad networks (Unity/ironSource, Google AdMob, AppLovin, Meta), notification
+    services (Apple APNs, Google FCM) and authorised public bodies. Transfers abroad follow KVKK Art. 9 (standard contracts notified to the
+    Authority, appropriate safeguards or, where needed, explicit consent).
+</p>
+
+<h2>4. Retention</h2>
+<p>
+    Account and game data until the account is deleted; inbox messages 30 days; tournament records until 14 days after the tournament ends;
+    leaderboard rewards until 14 days after the period ends; server logs @LegalHtml.Value(L.LogRetentionDays) days; purchase and payment
+    records for the period required by tax law (at least 5 years).
+</p>
+
+<h2>5. Your rights (KVKK Art. 11) and how to apply</h2>
+<p>
+    You may ask whether your data is processed, request information, learn the purpose and recipients, request correction, deletion or
+    destruction and notification of these to recipients, object to adverse results of solely automated analysis, and claim compensation
+    for unlawful processing. Send your request in writing to @LegalHtml.Value(L.Address), via KEP to @LegalHtml.Value(L.Kep), or from the email
+    registered to your Booster account to @LegalHtml.Email(L.Email). We respond within 30 days free of charge. You may complain to the
+    Turkish Personal Data Protection Board (KVKK).
+</p>
+
+</div>
+</article>

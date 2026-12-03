@@ -1,0 +1,35 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead"><b>boosterslabs.com does not use cookies.</b> That is why the site shows no cookie consent banner.</p>
+
+<h2>What we do not use</h2>
+<ul>
+    <li>No analytics or statistics tools (e.g. Google Analytics),</li>
+    <li>no advertising, retargeting or social media tracking pixels,</li>
+    <li>nothing is written to your browser's local storage (localStorage, sessionStorage),</li>
+    <li>fonts, libraries and images are served from our own server; no requests go to third-party servers.</li>
+</ul>
+
+<h2>Infrastructure</h2>
+<p>
+    The site is served through Cloudflare for network security. Cloudflare may set a strictly necessary cookie (e.g. <code>__cf_bm</code>)
+    for security purposes such as telling bots from humans; it is not used to identify you or for advertising. Our servers may keep standard
+    access logs (IP address, time, page requested) to operate the site.
+</p>
+
+<h2>The game</h2>
+<p>
+    This page covers the website. Identifiers used by ad networks and service providers in the Block Boosters mobile game (e.g. the
+    advertising ID) are described in the <a href="/@lang/legal/privacy">Privacy Policy</a>.
+</p>
+
+<h2>Contact</h2>
+<p>Questions: @LegalHtml.Email(L.Email)</p>
+
+</div>
+</article>

@@ -1,0 +1,30 @@
+@* Magaza dugmeleri. Baglantilar tek yerde: SiteOptions.Stores; bos olan "Yakinda" rozetiyle, tiklanamaz gosterilir. *@
+@inject SiteOptions Options
+@model SitePageModel
+@{
+    var stores = new[]
+    {
+        (Key: "google", Url: Options.Stores.GooglePlay, Name: Model.T("store.google")),
+        (Key: "apple", Url: Options.Stores.AppStore, Name: Model.T("store.apple")),
+    };
+}
+<div class="stores">
+    @foreach (var s in stores)
+    {
+        if (string.IsNullOrWhiteSpace(s.Url))
+        {
+            <span class="store store-@s.Key is-soon" aria-disabled="true">
+                <span class="store-ico" aria-hidden="true"></span>
+                <span class="store-txt"><small>@Model.T("store.on")</small><b>@s.Name</b></span>
+                <span class="store-badge">@Model.T("store.soon")</span>
+            </span>
+        }
+        else
+        {
+            <a class="store store-@s.Key" href="@s.Url" rel="noopener">
+                <span class="store-ico" aria-hidden="true"></span>
+                <span class="store-txt"><small>@Model.T("store.on")</small><b>@s.Name</b></span>
+            </a>
+        }
+    }
+</div>

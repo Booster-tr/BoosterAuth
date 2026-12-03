@@ -1,0 +1,125 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    Bu Kullanım Koşulları ve Son Kullanıcı Lisans Sözleşmesi ("Koşullar"), <b>Block Boosters</b> oyununu ve bağlı hizmetleri
+    ("Oyun") kullanımınızı düzenler. Oyunu indirerek, hesap açarak ya da oynayarak bu Koşulları kabul etmiş olursunuz.
+    Kabul etmiyorsanız Oyunu kullanmayın.
+</p>
+
+<h2>1. Taraflar</h2>
+<p>
+    Oyunu "Boosters Labs" marka adıyla bireysel geliştirici @LegalHtml.Value(L.ControllerName) (adres: @LegalHtml.Value(L.Address),
+    e-posta: @LegalHtml.Email(L.Email)) sunar ("biz"). Oyunu kullanan kişi "siz"dir.
+</p>
+
+<h2>2. Yaş ve ebeveyn izni</h2>
+<p>
+    18 yaşından küçükseniz Oyunu ve özellikle satın almaları ebeveyninizin ya da vasinizin izniyle kullanmalısınız.
+    Oyun 13 yaşın altındaki çocuklara yönelik değildir; 13 yaşından küçükler yalnızca ebeveyn izni ve gözetimiyle oynayabilir.
+    Ebeveynler, cihazın mağaza ayarlarından satın almaları onaya bağlayabilir.
+</p>
+
+<h2>3. Hesap</h2>
+<p>
+    Oyun için Booster hesabıyla giriş zorunludur. Hesap bilgilerinizi doğru tutmak ve parolanızı korumak sizin
+    sorumluluğunuzdadır. Hesabınız kişiseldir; satılamaz, devredilemez, başkasıyla paylaşılamaz. Hesabınızla yapılan işlemler
+    sizin tarafınızdan yapılmış sayılır.
+</p>
+
+<h2>4. Lisans</h2>
+<p>
+    Size, bu Koşullara uymanız şartıyla Oyunu kişisel ve ticari olmayan amaçla, kendi cihazlarınızda kullanmanız için sınırlı,
+    münhasır olmayan, devredilemez ve geri alınabilir bir lisans veririz. Oyun ve içindeki bütün içerik (kod, modeller, görseller,
+    bölümler, ses, metin, markalar) bize ya da lisans verenlerimize aittir; satılmaz, lisanslanır.
+</p>
+
+<h2>5. Sanal para ve öğeler</h2>
+<p>
+    Altın, elmas, bilet, madalya, can, toplar, güçlendiriciler, atıcılar ve kale blokları gibi sanal öğeler ("Sanal Öğeler")
+    yalnızca Oyun içinde kullanılmak üzere size lisanslanır; mülkiyetiniz değildir, gerçek para değeri yoktur, nakde ya da
+    başka bir değere çevrilemez, başka hesaba aktarılamaz ve Oyun dışında satılamaz. Sanal Öğelerin fiyatlarını, miktarlarını
+    ve kullanım kurallarını oyun dengesini korumak için değiştirebiliriz. Ödüllerin belirli bir süre içinde alınması
+    gerekebilir (ör. turnuva ödülleri 14 gün); süresinde alınmayan ödül düşer.
+</p>
+
+<h2>6. Satın almalar ve iadeler</h2>
+<p>
+    Uygulama içi satın almalar Google Play ya da Apple App Store üzerinden, o mağazanın koşullarına göre yapılır; ödemeyi
+    mağaza alır. Web üzerinden ödeme sunulduğunda ödeme PayTR aracılığıyla alınır. Satın aldığınız içerik, ödeme sunucumuzda
+    doğrulandıktan sonra hesabınıza eklenir.
+</p>
+<p>
+    Sanal Öğeler, onayınızla hemen ifa edilen dijital içeriktir; bu nedenle Mesafeli Sözleşmeler Yönetmeliği uyarınca, satın
+    alma sırasında onay verdiğiniz durumda cayma hakkı kullanılamaz. Bu, kanundan doğan diğer haklarınızı (ör. ayıplı hizmet)
+    etkilemez. İade talepleri ilgili mağazanın iade süreçleriyle yapılır. Bir satın alma iade edilirse, o satın almayla
+    hesabınıza eklenen Sanal Öğeleri (ör. elmas) hesabınızdan düşebiliriz.
+</p>
+
+<h2>7. Reklamlar</h2>
+<p>
+    Oyun reklam içerir. Ödüllü reklamları izlemek isteğe bağlıdır; ödül, reklamın izlendiği reklam ağı tarafından
+    doğrulandıktan sonra verilir. Reklam verilerinin işlenmesi <a href="/@lang/legal/privacy">Gizlilik Politikası</a>'nda anlatılır.
+</p>
+
+<h2>8. Davranış kuralları</h2>
+<p>Şunlar yasaktır:</p>
+<ul>
+    <li>Hile, bot, otomasyon aracı, değiştirilmiş istemci kullanmak ya da Oyunun kodunu, ağ trafiğini veya sunucularını kurcalamak;</li>
+    <li>hataları (bug) kendi lehine ya da başkalarının aleyhine kullanmak, bulduğunuzda bildirmemek;</li>
+    <li>hakaret, nefret söylemi, cinsel ya da yanıltıcı içerik barındıran görünen ad kullanmak, başkasını taklit etmek;</li>
+    <li>Sanal Öğeleri ya da hesapları satmak, satın almak veya Oyun dışında takas etmek;</li>
+    <li>diğer oyuncuları taciz etmek ya da hizmetin işleyişini bozmak.</li>
+</ul>
+<p>
+    Bu kurallara aykırılıkta uygunsuz görünen adı değiştirebilir, haksız elde edilen Sanal Öğeleri geri alabilir, hesabı
+    geçici ya da kalıcı olarak askıya alabiliriz.
+</p>
+
+<h2>9. Kullanıcı içeriği</h2>
+<p>
+    Görünen adınız ve tasarladığınız kale düzeni diğer oyunculara gösterilir. Bunları Oyun içinde göstermemiz, saklamamız ve
+    çoğaltmamız için bize ücretsiz, dünya çapında, Oyun süresince geçerli bir izin verirsiniz.
+</p>
+
+<h2>10. Hizmetin değişmesi ve sona ermesi</h2>
+<p>
+    Oyun çevrim içi bir hizmettir; oynamak için internet bağlantısı gerekir. Oyunu geliştirmek için içerikleri, bölümleri ve
+    özellikleri değiştirebilir, bakım için hizmeti geçici olarak durdurabiliriz. Oyunu tamamen kapatmaya karar verirsek bunu
+    makul bir süre önce Oyun içinde duyururuz. Hesabınızı istediğiniz zaman silebilirsiniz
+    (<a href="/@lang/legal/delete-account">Hesap ve veri silme</a>); silinen hesabın ilerlemesi ve Sanal Öğeleri geri getirilemez.
+</p>
+
+<h2>11. Sorumluluk</h2>
+<p>
+    Oyun "olduğu gibi" sunulur; kesintisiz ya da hatasız olacağını garanti etmeyiz. Emredici mevzuatın izin verdiği ölçüde,
+    dolaylı zararlardan sorumlu değiliz. Kast ve ağır ihmalden doğan sorumluluk ile tüketici olarak kanundan doğan haklarınız
+    saklıdır.
+</p>
+
+<h2>12. Uygulanacak hukuk ve uyuşmazlıklar</h2>
+<p>
+    Bu Koşullara Türkiye Cumhuriyeti hukuku uygulanır. Tüketiciler, 6502 sayılı Tüketicinin Korunması Hakkında Kanun'da
+    belirtilen parasal sınırlar içinde Tüketici Hakem Heyetlerine, bu sınırları aşan durumlarda Tüketici Mahkemelerine
+    başvurabilir. Başka ülkelerde yaşayan tüketicilerin kendi ülkelerinin emredici tüketici hukukundan doğan hakları saklıdır.
+</p>
+
+<h2>13. Mağaza koşulları</h2>
+<p>
+    Oyunu App Store'dan indirdiyseniz: bu Koşullar Apple ile değil, sizinle bizim aramızdadır; Oyunun bakımı ve desteği bizim
+    sorumluluğumuzdadır; Apple ve bağlı şirketleri bu Koşulların lehdar üçüncü tarafıdır. Google Play'den indirdiyseniz Google
+    Play Hizmet Şartları da geçerlidir.
+</p>
+
+<h2>14. Değişiklikler ve iletişim</h2>
+<p>
+    Bu Koşulları güncelleyebiliriz; önemli değişiklikleri Oyun içinde duyururuz. Güncellemeden sonra Oyunu kullanmaya devam
+    etmeniz yeni Koşulları kabul ettiğiniz anlamına gelir. Sorularınız için: @LegalHtml.Email(L.Email).
+</p>
+
+</div>
+</article>

@@ -1,0 +1,58 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    <b>Block Boosters</b> (geliştirici: Boosters Labs) hesabınızı ve oyun verilerinizi istediğiniz zaman sildirebilirsiniz.
+    Silme kalıcıdır: ilerlemeniz, altın ve elmaslarınız, satın aldığınız öğeler ve arkadaş listeniz geri getirilemez.
+</p>
+
+<h2>Yol 1: Oyunun içinden</h2>
+<ol class="steps-legal">
+    <li>Block Boosters'ı açın ve giriş yapın.</li>
+    <li>Sağ üstteki <b>Ayarlar</b> (dişli) simgesine dokunun.</li>
+    <li><b>Hesabı Sil</b>'e dokunun ve iki adımlı onayı tamamlayın.</li>
+    <li>Açılan Booster hesap sayfasında silme talebinizi onaylayın.</li>
+</ol>
+
+<h2>Yol 2: E-postayla (uygulama olmadan da)</h2>
+<p>
+    Hesabınıza kayıtlı e-posta adresinizden @LegalHtml.Email(L.Email) adresine <b>"Hesap silme"</b> konulu bir e-posta gönderin.
+    Mümkünse oyundaki görünen adınızı ya da arkadaş kodunuzu da yazın. Kimliğinizi doğrulamak için kayıtlı adresten yazmanızı
+    isteriz; başka adresten gelen taleplerde ek doğrulama isteyebiliriz.
+</p>
+<p>Talebinizi en geç <b>30 gün</b> içinde tamamlar ve size e-postayla bildiririz.</p>
+
+<h2>Silinen veriler</h2>
+<ul>
+    <li>Booster hesabı (e-posta, ad, parola özeti) ve oturumlar,</li>
+    <li>oyun profili: görünen ad, arkadaş kodu, doğum tarihi,</li>
+    <li>ilerleme, yıldızlar, bölüm denemeleri, bakiyeler (altın, elmas, bilet, madalya, can) ve envanter (atıcılar, toplar, güçlendiriciler, bloklar),</li>
+    <li>kale düzeni, turnuva, lig ve sıralama kayıtları,</li>
+    <li>arkadaşlıklar, arkadaşlık istekleri, hediyeler ve gelen kutusu,</li>
+    <li>bildirim anahtarları ve cihaz kayıtları.</li>
+</ul>
+
+<h2>Saklanan veriler ve süreleri</h2>
+<ul>
+    <li><b>Satın alma ve ödeme kayıtları</b> (mağaza işlem/sipariş numarası, ürün, tutar, tarih, iade): vergi ve ticaret mevzuatı
+        gereği en az 5 yıl saklanır; bu sürede kimliğinizle ilişkilendirilmeden yalnızca yasal amaçla tutulur, sonra silinir.</li>
+    <li><b>Güvenlik ve sunucu kayıtları</b> (IP adresi içerebilir): @LegalHtml.Value(L.LogRetentionDays) gün sonra kendiliğinden silinir.</li>
+    <li><b>Diğer oyuncuların ekranlarında</b> bitmiş turnuvalara ait görünen ad kopyaları turnuva kayıtlarıyla birlikte en geç 14 gün içinde silinir.</li>
+</ul>
+<p>
+    Reklam ağlarının ve uygulama mağazalarının kendi topladığı veriler onların politikalarına tabidir. Reklam kimliğinizi cihaz
+    ayarlarından sıfırlayabilir ya da silebilirsiniz.
+</p>
+
+<h2>Yalnızca bazı verileri silmek</h2>
+<p>
+    Hesabınızı silmeden doğum tarihinizi ya da görünen adınızı oyun içindeki profilden değiştirebilirsiniz. Belirli bir verinin
+    silinmesini istiyorsanız @LegalHtml.Email(L.Email) adresine yazın.
+</p>
+
+</div>
+</article>

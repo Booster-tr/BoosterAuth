@@ -1,0 +1,58 @@
+@inject SiteOptions Options
+@{ var m = (SitePageModel)Model!; var lang = m.Lang; var L = Options.Legal; }
+<partial name="~/Views/Site/_LegalHead.cshtml" model="m" />
+
+<article class="legal">
+<div class="wrap narrow">
+
+<p class="legal-lead">
+    You can have your <b>Block Boosters</b> (developer: Boosters Labs) account and game data deleted at any time. Deletion is
+    permanent: your progress, gold and diamonds, purchased items and friends list cannot be restored.
+</p>
+
+<h2>Option 1: In the game</h2>
+<ol class="steps-legal">
+    <li>Open Block Boosters and sign in.</li>
+    <li>Tap the <b>Settings</b> (gear) icon at the top right.</li>
+    <li>Tap <b>Delete Account</b> and complete the two-step confirmation.</li>
+    <li>Confirm your deletion request on the Booster account page that opens.</li>
+</ol>
+
+<h2>Option 2: By email (no app needed)</h2>
+<p>
+    Send an email with the subject <b>"Account deletion"</b> to @LegalHtml.Email(L.Email) from the email address registered to your
+    account. If possible, include your in-game display name or friend code. We ask you to write from the registered address to verify
+    your identity; requests from other addresses may need extra verification.
+</p>
+<p>We complete your request within <b>30 days</b> at the latest and confirm by email.</p>
+
+<h2>Data that is deleted</h2>
+<ul>
+    <li>Your Booster account (email, name, password hash) and sessions,</li>
+    <li>game profile: display name, friend code, date of birth,</li>
+    <li>progress, stars, level attempts, balances (gold, diamonds, tickets, medals, lives) and inventory (launchers, balls, boosters, blocks),</li>
+    <li>castle layout, tournament, league and leaderboard records,</li>
+    <li>friendships, friend requests, gifts and inbox,</li>
+    <li>push tokens and device records.</li>
+</ul>
+
+<h2>Data that is kept, and for how long</h2>
+<ul>
+    <li><b>Purchase and payment records</b> (store transaction/order ID, product, amount, date, refund): kept for at least 5 years as
+        required by tax and commercial law, used only for legal purposes during that time and then deleted.</li>
+    <li><b>Security and server logs</b> (may contain IP addresses): deleted automatically after @LegalHtml.Value(L.LogRetentionDays) days.</li>
+    <li><b>Copies of your display name in finished tournaments</b> shown to other players are deleted with the tournament records within 14 days.</li>
+</ul>
+<p>
+    Data collected by ad networks and app stores themselves is subject to their own policies. You can reset or delete your advertising ID
+    in your device settings.
+</p>
+
+<h2>Deleting only some data</h2>
+<p>
+    Without deleting your account you can change your date of birth or display name in the in-game profile. To have specific data deleted,
+    write to @LegalHtml.Email(L.Email).
+</p>
+
+</div>
+</article>
