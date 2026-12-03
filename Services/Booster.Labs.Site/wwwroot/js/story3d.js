@@ -754,6 +754,7 @@ export async function start(root) {
     }
 
     function activate(name) {
+        for (const o of root.querySelectorAll(".ch-docked")) if (o.dataset.ch !== name) o.classList.remove("ch-docked");
         if (name === current) return;
         current = name;
         root.dataset.active = name;
@@ -900,11 +901,13 @@ export async function start(root) {
     // "Ilk kuleni yik" dugmesi: ziyaretci icin ilk atisi yapar (dokunmayi da ogretir).
     const tryBtn = root.querySelector("[data-try]");
     if (tryBtn) tryBtn.addEventListener("click", () => {
+        dockCopy(tryBtn);
         userActed(); everTapped = true; ring.visible = false; hud.hint(false);
         aimAt((b) => b.k === "G" && b.body.position.y > TABLE_Y + 1.5);
     });
     // Duraklardaki yesil dugme: o duragi hemen gosterir (cam, turbin araligi, kalp tasi...).
     for (const b of root.querySelectorAll("[data-act]")) b.addEventListener("click", () => {
+        dockCopy(b);
         userActed(); everTapped = true; ring.visible = false;
         if (DEMOS[current]) DEMOS[current]();
     });
@@ -913,6 +916,26 @@ export async function start(root) {
     return { scene };
 
     // ---------------------------------------------------------------- kucuk yardimcilar
+    // Dugmeye basilinca: o duragin yazisi ekranin altina iner, oyun sahnesi ustte acik kalir (ziyaretci atisi gorsun).
+    // Sayfa, yazi blogunun alt kenari ekranin altina oturacak kadar kaydirilir; kamera ayni durakta kaldigi icin sahne degismez.
+    // Mobilde liste/karo gibi ikincil ogeler gizlenir ki sahneye daha cok yer kalsin; baska duraga gecince eski haline doner.
+    function dockCopy(btn) {
+        const ch = btn.closest(".ch");
+        if (!ch) return;
+        for (const o of root.querySelectorAll(".ch-docked")) if (o !== ch) o.classList.remove("ch-docked");
+        ch.classList.add("ch-docked");
+        const box = btn.closest(".copy, .hero-copy") || btn;
+        requestAnimationFrame(() => {
+            const r = box.getBoundingClientRect();
+            const target = window.scrollY + r.bottom - window.innerHeight + 16;
+            // Durak sinirinin disina tasma: bir sonraki duraga gecmesin.
+            const chR = ch.getBoundingClientRect();
+            const maxY = window.scrollY + chR.bottom - window.innerHeight;
+            const y = Math.max(window.scrollY + chR.top, Math.min(target, maxY));
+            window.scrollTo({ top: y, behavior: reduceMotion() ? "auto" : "smooth" });
+        });
+    }
+    function reduceMotion() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
     function dist2(a, b) { const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z; return x * x + y * y + z * z; }
 }
 

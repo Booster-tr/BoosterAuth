@@ -386,8 +386,11 @@ a.store:hover { color: #fff; transform: translateY(-2px); }
 /* telefon ve dik ekran: sahne ustte, yazi altta; alttan gokyuzu renginde yumusak perde (asil kitle) */
 @media (max-width: 899px), (max-aspect-ratio: 11/10) {
     .ch { align-items: flex-end; padding: 80px 16px 8vh; min-height: 125vh; min-height: 125svh; }
-    .ch::before { content: ""; position: absolute; inset: auto 0 0; height: 62%; pointer-events: none;
-        background: linear-gradient(0deg, rgba(240, 248, 255, .96) 0, rgba(240, 248, 255, .86) 55%, rgba(240, 248, 255, 0) 100%); }
+    /* Tek perde: her duragin kendi perdesi durak sinirinda keskin cizgi birakiyordu. Perde artik ekrana sabit
+       (sahne katmaninda), yazinin oldugu alt kisim okunur, ust kenar yumusak (16 duraklik egri). */
+    .ch::before, .ch-hero::before { display: none; }
+    .stage::after { content: ""; position: absolute; inset: auto 0 0; height: 58%; z-index: 1; pointer-events: none;
+        background: linear-gradient(0deg, rgba(240, 248, 255, 0.960) 0.0%, rgba(240, 248, 255, 0.946) 6.3%, rgba(240, 248, 255, 0.931) 12.5%, rgba(240, 248, 255, 0.917) 18.8%, rgba(240, 248, 255, 0.903) 25.0%, rgba(240, 248, 255, 0.889) 31.3%, rgba(240, 248, 255, 0.876) 37.5%, rgba(240, 248, 255, 0.836) 43.8%, rgba(240, 248, 255, 0.761) 50.0%, rgba(240, 248, 255, 0.659) 56.3%, rgba(240, 248, 255, 0.541) 62.5%, rgba(240, 248, 255, 0.415) 68.8%, rgba(240, 248, 255, 0.290) 75.0%, rgba(240, 248, 255, 0.177) 81.3%, rgba(240, 248, 255, 0.085) 87.5%, rgba(240, 248, 255, 0.023) 93.8%, rgba(240, 248, 255, 0.000) 100.0%); }
     .copy, .lay-right .copy { max-width: 560px; margin-inline: auto; text-align: left; }
     .copy::before { display: none; }
     .lay-right .copy .flag, .flag { transform: rotate(-1.5deg); }
@@ -398,7 +401,6 @@ a.store:hover { color: #fff; transform: translateY(-2px); }
     .dare { font-size: .86rem; }
     .act { font-size: 1.08rem; padding: 12px 20px 14px; }
     .ch-hero { display: grid; grid-template-rows: auto 1fr auto auto auto; align-items: start; padding: 84px 16px 20px; min-height: 100vh; min-height: 100svh; }
-    .ch-hero::before { height: 44%; }
     .hero-copy { display: contents; }
     .hero-copy::before { display: none; }
     .hero-title { grid-row: 1; font-size: clamp(2.7rem, 12.5vw, 4.4rem); -webkit-text-stroke-width: 2px; margin: 0; position: relative; }
@@ -460,3 +462,28 @@ a.store:hover { color: #fff; transform: translateY(-2px); }
     .hero-title span, .hint-ring, .end-logo, .bar button[aria-pressed="true"] .ico { animation: none; }
     .btn, .store, .bar button, .act { transition: none; }
 }
+
+/* Dugmeye basilan durak: yazi ekranin altinda, sahne ustte acik (story3d.js dockCopy). */
+.ch-docked { align-items: flex-end; }
+@media (max-width: 899px), (max-aspect-ratio: 11/10) {
+    .ch-docked .tiles, .ch-docked .mats, .ch-docked .dare, .ch-docked .shelf, .ch-docked .leagues { display: none; }
+}
+
+/* Atici rafi: sopa adlarin arkasini kaplayacak kadar kalin; adlar sopanin uzerinde, beyaz ve konturlu (mobilde okunurluk). */
+.shelf { padding-bottom: 4px; }
+.shelf::after { bottom: 0; height: 40px; }
+.shelf li { gap: 10px; }
+.shelf b { position: relative; z-index: 1; color: #fff; line-height: 1.15; min-height: 30px; display: grid; place-items: center; padding: 0 2px;
+    text-shadow: 0 1px 0 #6B3E14, 1px 0 0 #6B3E14, -1px 0 0 #6B3E14, 0 -1px 0 #6B3E14, 0 2px 3px rgba(0, 0, 0, .35); }
+@media (max-width: 899px), (max-aspect-ratio: 11/10) {
+    .shelf::after { bottom: 0; height: 36px; }
+    .shelf b { font-size: .7rem; min-height: 30px; }
+}
+@media (max-width: 899px), (max-aspect-ratio: 11/10) {
+    /* Yazi bloguyla birlikte giden yumusak hale (kenarsiz): durak gecisinde yazi ekranin ortasindayken de okunsun. */
+    .copy::before { display: block; inset: -48px -40px; background: radial-gradient(closest-side, rgba(244, 250, 255, .9), rgba(244, 250, 255, .72) 45%, rgba(244, 250, 255, .3) 75%, rgba(244, 250, 255, 0)); }
+}
+
+/* Mobilde sayfa yana kayiyordu: duraklardaki dekoratif hale/isik katmanlari (ornegin .end::before, -80px tasma)
+   ekranin disina tasip belge genisligini buyutuyordu. clip kaydirma kabi olusturmaz; sticky sahne etkilenmez. */
+.chapters, .after { overflow-x: clip; }
