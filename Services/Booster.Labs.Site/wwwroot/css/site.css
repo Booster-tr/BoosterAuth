@@ -107,14 +107,14 @@ a.store:hover { color: #fff; transform: translateY(-2px); }
    icin yumusak yerel isik (scrim) ve kalin konturlu oyun tipografisi. Basliklar oyunun bayrak/afis etiketi (Title_Flag):
    her durak kendi renginde (--c1/--c2) ve kendi duzeninde (sol, sag, ust + alt cubuk, orta). */
 .story { position: relative; background: #8CCBFA; }
-.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 0;
+.stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; z-index: 0;
     background: linear-gradient(180deg, #5393CC 0%, #95CBE9 45%, #F3E5BC 60%, #8CC85A 60.3%, #74B54A 100%); }
 .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transition: opacity .9s; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s; touch-action: pan-y; cursor: pointer; }
 .story.is-live .stage canvas { opacity: 1; }
 .story.is-live .poster img { opacity: 0; }
 
-.chapters { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.chapters { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100lvh; pointer-events: none; }
 .ch { position: relative; min-height: 135vh; min-height: 135svh; display: flex; align-items: center;
     padding: 90px max(20px, calc((100vw - var(--maxw)) / 2 + 20px)); }
 .ch > * { position: relative; }
@@ -487,3 +487,8 @@ a.store:hover { color: #fff; transform: translateY(-2px); }
 /* Mobilde sayfa yana kayiyordu: duraklardaki dekoratif hale/isik katmanlari (ornegin .end::before, -80px tasma)
    ekranin disina tasip belge genisligini buyutuyordu. clip kaydirma kabi olusturmaz; sticky sahne etkilenmez. */
 .chapters, .after { overflow-x: clip; }
+
+/* iOS Safari: asagi kaydirinca alt cubuk gizlenip ekran uzuyor; sahne 100svh iken altinda sayfanin mavi zemini
+   gorunuyordu. Sahne artik buyuk ekran olcusunde (100lvh; cubuk gorunurken alt kismi cubugun altinda kalir), ve
+   sahne katmaninin zemini mobil perdenin rengi: yine de bir an bosluk kalirsa mavi serit degil ayni acik ton gorunur. */
+.story { background: #EDF6F2; }
