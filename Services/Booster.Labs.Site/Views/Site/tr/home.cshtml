@@ -7,7 +7,6 @@
 @section Head {
     <link rel="preload" as="image" href="/img/bb/poster-wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
     <link rel="preload" as="image" href="/img/bb/poster-tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
-    <partial name="~/Views/Site/_GameJsonLd.cshtml" model="m" />
 }
 
 @* Kaydirmayla anlatilan 3D sahne. Yazi kutusuz, sahnenin ustunde; her durak kendi renginde ve duzeninde. JS'in kullandigi kisa
@@ -29,7 +28,7 @@
         <article class="ch ch-hero" data-ch="hero" id="top">
             <div class="hero-copy">
                 <h1 class="hero-title"><span>Dokun.</span> <span>Fırlat.</span> <span>Yık!</span></h1>
-                <p class="lead">Masadaki bir bloğa dokun, top tam oraya uçsun. Kule sallansın, cam tuzla buz olsun!</p>
+                <p class="lead">Ücretsiz, fizik tabanlı blok yıkma oyunu: masadaki bir bloğa dokun, top tam oraya uçsun. Kule sallansın, cam tuzla buz olsun!</p>
                 <button type="button" class="act" data-try>İlk kuleni yık!</button>
                 <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
             </div>
@@ -178,12 +177,11 @@
     <div class="wrap faq-in">
         <h2>Merak edilenler</h2>
         <div class="qa">
-            <details><summary>Block Boosters ücretsiz mi?</summary><p>Evet, ücretsiz indirilip oynanır. İsteğe bağlı uygulama içi satın almalar ve reklamlar vardır; ödüllü reklam izlemek tamamen senin seçimin.</p></details>
-            <details><summary>Nasıl oynanıyor?</summary><p>Masadaki bir bloğa dokunursun, top atıcıdan dümdüz oraya uçar. Sürükleyip nişan almak yok. Masadaki bütün blokları kırınca ya da düşürünce bölüm biter; az atışla bitirirsen daha çok yıldız kaparsın.</p></details>
-            <details><summary>Hangi cihazlarda oynanacak?</summary><p>Android ve iOS. Google Play ve App Store'da yakında.</p></details>
-            <details><summary>İnternet ve hesap gerekiyor mu?</summary><p>Evet. İlerlemen ve satın aldıkların oyun hesabında, sunucuda saklanır; telefon değiştirsen de kaybolmaz. Bu yüzden giriş yapman ve internete bağlı olman gerekir.</p></details>
-            <details><summary>Canlar nasıl doluyor?</summary><p>Kaybettiğin canlar zamanla kendiliğinden dolar. Beklemek istemezsen sınırsız can güçlendiricisi var.</p></details>
-            <details><summary>Hesabımı nasıl silerim?</summary><p>Adımlar <a href="/@lang/legal/delete-account">Hesap ve veri silme</a> sayfasında. Hangi verileri neden işlediğimiz <a href="/@lang/legal/privacy">Gizlilik Politikası</a>'nda.</p></details>
+            @* SSS metni SiteSeo.FaqFor'da: FAQPage (JSON-LD) ayni listeden uretilir, birebir ayni kalsin. *@
+            @foreach (var q in SiteSeo.FaqFor(lang))
+            {
+                <details><summary>@q.Question</summary><p>@SiteSeo.Answer(q, lang)</p></details>
+            }
         </div>
     </div>
 </section>
