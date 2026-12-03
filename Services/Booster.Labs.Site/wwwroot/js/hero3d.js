@@ -258,7 +258,7 @@ export async function start(hero) {
         scene.add(obj);
         balls.push({ body, obj, born: now });
         if (balls.length > 3) removeBall(balls[0]);
-        pull = 1; loaded.visible = false; reloadAt = now + 0.7;
+        pull = 1; loaded.visible = false; reloading = true; reloadAt = now + 0.7;
         wakeAll(); // kurulumda uyutulan yapi atisla birlikte fizige doner
     }
     function removeBall(b) { world.removeBody(b.body); scene.remove(b.obj); balls.splice(balls.indexOf(b), 1); }
@@ -312,6 +312,8 @@ export async function start(hero) {
     }, { passive: true });
 
     // ---------------------------------------------------------------- kadraj
+    // Dikey ekranda atici (sapan, tepe, yuklu top) gizli: metnin arkasinda kalip logoya binmesin; top yine oradan cikar.
+    let showLauncher = true, reloading = false;
     const look = new THREE.Vector3(), camBase = new THREE.Vector3();
     function frame() {
         const w = hero.clientWidth, h = hero.clientHeight;
@@ -325,11 +327,11 @@ export async function start(hero) {
             camBase.set(shift, 8.2, 26); look.set(shift, 4.4, 0);
         } else {
             // Telefon: yapi ustte, yazi altta (sapan yazinin arkasinda kalir).
-            // Sapan yazinin arkasinda kalip kalabalik yapmasin: dikey ekranda gizli (top yine oradan cikar).
-            camera.fov = THREE.MathUtils.clamp(46 / a, 50, 75);
-            camBase.set(0, 11, 24); look.set(0, -4, 0);
+            camera.fov = THREE.MathUtils.clamp(42 / a, 50, 72);
+            camBase.set(0, 9.2, 17.5); look.set(0, -1.6, 0);
         }
-        sling.obj.visible = mound.obj.visible = a >= 1;
+        showLauncher = a >= 1;
+        sling.obj.visible = mound.obj.visible = loaded.visible = showLauncher;
         camera.updateProjectionMatrix();
     }
     new ResizeObserver(frame).observe(hero);
@@ -371,7 +373,7 @@ export async function start(hero) {
         for (let i = balls.length - 1; i >= 0; i--) if (now - balls[i].born > 6 || balls[i].body.position.y < -5) removeBall(balls[i]);
 
         // sapan: topu yeniden yukle
-        if (!loaded.visible && now > reloadAt) { loaded.visible = true; pull = 0; }
+        if (reloading && now > reloadAt) { reloading = false; loaded.visible = showLauncher; pull = 0; }
         pull = Math.max(0, pull - dt * 3);
         loaded.position.set(pouch.x, pouch.y - pull * 0.25, pouch.z + pull * 0.6);
         sling.obj.rotation.x = -pull * 0.08;

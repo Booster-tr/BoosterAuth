@@ -54,6 +54,11 @@ body.bb { font-family: var(--font); color: var(--ink-bb); background: #f4f9ff; }
 .bb .nav .nav-labs { color: #3d4a8a; font-weight: 600; font-size: .9rem; margin-left: auto; }
 .bb .lang span[aria-current] { color: var(--ui); background: rgba(59, 79, 184, .1); }
 .top-over { position: fixed; left: 0; right: 0; background: transparent !important; border-bottom-color: transparent !important; backdrop-filter: none; transition: background .3s, box-shadow .3s; }
+/* hamburger: uc cizgi alt alta, oyun dugmesi stili (site.css inline-flex onu yatay diziyordu) */
+.bb .burger { flex-direction: column; gap: 4px; border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--ui-3), var(--ui)); box-shadow: 0 3px 0 var(--ui-2); }
+.bb .burger span { width: 20px; height: 3px; margin: 0; background: #fff; }
+.bb .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.bb .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 .top-over .brand-game { opacity: 0; transform: translateY(-6px); pointer-events: none; }
 .top-over.scrolled { background: rgba(255, 255, 255, .88) !important; backdrop-filter: saturate(140%) blur(10px); box-shadow: 0 6px 24px rgba(29, 39, 102, .1); }
 .top-over.scrolled .brand-game, .no-js .top-over .brand-game, .top-over.open .brand-game { opacity: 1; transform: none; pointer-events: auto; }
@@ -307,7 +312,7 @@ body.bb { font-family: var(--font); color: var(--ink-bb); background: #f4f9ff; }
 @media (max-width: 640px) {
     /* telefon: sahne ustte, yazi altta (yapi gorunur kalsin) */
     .bb-hero { align-items: flex-end; }
-    .hero-in { padding-top: 0; padding-bottom: 76px; }
+    .hero-in { padding-top: 0; padding-bottom: 22px; }
     .hero-logo { width: min(190px, 52vw); margin: 0 0 2px -4px; }
     .bb-hero h1 { font-size: 1.9rem; }
     .bb-hero .lead { font-size: .92rem; padding: 8px 12px; margin-bottom: 0; line-height: 1.45; }
