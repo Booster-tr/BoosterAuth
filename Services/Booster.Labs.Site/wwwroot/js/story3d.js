@@ -13,6 +13,8 @@ import { RenderPass } from "/lib/three-0.170.0/RenderPass.js";
 import { UnrealBloomPass } from "/lib/three-0.170.0/UnrealBloomPass.js";
 import { OutputPass } from "/lib/three-0.170.0/OutputPass.js";
 import * as CANNON from "/lib/cannon-es-0.20.0/cannon-es.min.js";
+import { MeshoptDecoder } from "/lib/meshoptimizer-0.22.0/meshopt_decoder.module.js";
+import { createBackdrop, LOOKS, paintGround } from "./backdrop3d.js";
 
 const gsap = window.gsap;
 const ScrollTrigger = window.ScrollTrigger;
@@ -85,17 +87,6 @@ const SETS = {
     download: () => rows([[0, "W G S G W"], [1, "S W G W S"], [2, "G M M G"], [3, "W G W"], [4, "S S"], [5, "G"]]),
 };
 
-// Dunyalar (oyundaki config.json renkleri; gok tepesi, ufuk, zemin).
-const WORLDS = [
-    { sky: 0x2f93e0, hor: 0xc6ebff, ground: 0x78c25e, hill: 0x4f9e44, leaf: 0x4aa03c, trees: 1 },
-    { sky: 0x2a95dd, hor: 0xd2f1ff, ground: 0xf0d49a, hill: 0x6fb98a, leaf: 0x56ad48, trees: 0.8 },
-    { sky: 0xc4583a, hor: 0xf4b98e, ground: 0x6a554c, hill: 0x4a3a35, leaf: 0x3f5a30, trees: 0.6 },
-    { sky: 0x2690dc, hor: 0xbfe8f7, ground: 0x6b983f, hill: 0x3c7638, leaf: 0x2f7a35, trees: 1.15 },
-    { sky: 0x34a3ea, hor: 0xffeac0, ground: 0xf3be5c, hill: 0xd4934a, leaf: 0x8aa34a, trees: 0 },
-    { sky: 0x58b4ea, hor: 0xeaf7ff, ground: 0xdbedfb, hill: 0xb2d0ea, leaf: 0xe9f5ff, trees: 0.9 },
-    { sky: 0x44b0a8, hor: 0xdff6ea, ground: 0x7fb65a, hill: 0x4f9a52, leaf: 0x67bd46, trees: 1 },
-];
-
 export async function start(root) {
     const stage = root.querySelector("[data-stage]");
     const canvas = stage.querySelector("canvas");
@@ -111,14 +102,15 @@ export async function start(root) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small || (window.devicePixelRatio || 1) < 2, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    // Notr ton esleme: oyunun doygun renkleri korunur (ACES pastellestiriyordu).
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    const fogColor = new THREE.Color(WORLDS[0].hor);
-    scene.fog = new THREE.Fog(fogColor, 55, 230);
+    const fogColor = new THREE.Color(LOOKS[0].haze);
+    scene.fog = new THREE.Fog(fogColor, 45, 170);
     const pmrem = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
     scene.environment = pmrem.fromScene(room, 0.04).texture;
@@ -126,9 +118,9 @@ export async function start(root) {
     room.dispose(); pmrem.dispose();
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
-    const hemi = new THREE.HemisphereLight(0xe2f4ff, 0x6aa457, 0.85);
+    const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x7aa44f, 0.95);
     scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff1d6, 2.7);
+    const sun = new THREE.DirectionalLight(LOOKS[0].sun, 3.0);
     sun.position.set(9, 20, 12);
     sun.target.position.set(0, TABLE_Y, 2);
     sun.castShadow = true;
@@ -138,78 +130,23 @@ export async function start(root) {
     sun.shadow.normalBias = 0.03;
     scene.add(sun, sun.target);
 
-    // ---------------------------------------------------------------- gok kubbe (gradyan shader) ve zemin
-    const skyU = { top: { value: new THREE.Color(WORLDS[0].sky) }, hor: { value: new THREE.Color(WORLDS[0].hor) } };
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({
-        side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
-        vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: "uniform vec3 top; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(vP.y*1.6+0.04,0.0,1.0); vec3 c = mix(hor, top, pow(h,0.75)); gl_FragColor = vec4(c,1.0); \n#include <colorspace_fragment>\n }",
-    }));
-    sky.renderOrder = -1;
-    scene.add(sky);
-
-    // Zemin: oyunun cimeni gibi lekeli; doku acik gri, rengi dunya verir.
+    // ---------------------------------------------------------------- canli arka plan (oyunun BackdropLook'undan): gok, bulut,
+    // silüet halkalari, deniz, dekor, kuslar, ucusanlar. Zemin burada: dokusu acik tonlu, rengi dunyadan.
+    const backdrop = createBackdrop(THREE, scene, { small });
     const groundTex = new THREE.CanvasTexture(paintGround());
     groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
-    groundTex.repeat.set(14, 14);
+    groundTex.repeat.set(16, 16);
     groundTex.colorSpace = THREE.SRGBColorSpace;
     groundTex.anisotropy = 4;
-    const groundMat = new THREE.MeshStandardMaterial({ color: WORLDS[0].ground, map: groundTex, roughness: 1, metalness: 0 });
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 48), groundMat);
+    const groundMat = new THREE.MeshStandardMaterial({ color: LOOKS[0].ground, map: groundTex, roughness: 1, metalness: 0 });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 64), groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Uzak tepeler + agaclar (dekor, collider yok). Renkler dunyaya gore degisir.
-    const hillMat = new THREE.MeshStandardMaterial({ color: WORLDS[0].hill, roughness: 1 });
-    const hillGeo = new THREE.SphereGeometry(1, 32, 16);
-    for (let i = 0; i < 11; i++) {
-        const ang = Math.PI + (i - 5) * 0.27;
-        const r = 70 + (i % 3) * 12;
-        const h = new THREE.Mesh(hillGeo, hillMat);
-        h.position.set(Math.sin(ang) * r, -2, Math.cos(ang) * r);
-        h.scale.set(18 + (i % 4) * 6, 9 + (i % 3) * 4, 14);
-        scene.add(h);
-    }
-    const treeTrunk = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.9 });
-    const treeLeaf = new THREE.MeshStandardMaterial({ color: 0x4f9e3f, roughness: 0.85, flatShading: true });
-    const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.4, 7);
-    const crownGeo = new THREE.IcosahedronGeometry(1.15, 0);
-    const pineGeo = new THREE.ConeGeometry(1.1, 2.6, 7);
-    // Agaclar masanin arkasinda ve yanlarda (on-solda yazinin altinda kalmasin).
-    const trees = [[-21, -17, 1.4, 1], [-17, -27, 1.6, 0], [12, -6, 1.3, 1], [15, 3, 1.1, 0], [5, -25, 1.7, 1], [9, -15, 1.3, 0],
-        [-24, -30, 1.8, 0], [22, -14, 1.5, 1], [3, -34, 1.9, 0], [-13, -38, 1.8, 1], [27, -3, 1.4, 1], [18, -30, 1.7, 0], [-30, -16, 1.6, 1]];
-    const treeGroups = [];
-    for (const [x, z, s, pine] of trees) {
-        const g = new THREE.Group();
-        const t = new THREE.Mesh(trunkGeo, treeTrunk); t.position.y = 0.7; t.castShadow = true;
-        const c = new THREE.Mesh(pine ? pineGeo : crownGeo, treeLeaf);
-        c.position.y = pine ? 2.4 : 2.1; c.castShadow = true;
-        if (!pine) c.scale.set(1, 0.9, 1);
-        g.add(t, c); g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = x * 0.7; g.userData.s = s;
-        scene.add(g); treeGroups.push(g);
-    }
-
-    // Bulutlar: yumusak kure kumeleri, yavasca kayar.
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xe8f4ff, emissiveIntensity: 0.62, flatShading: false });
-    const cloudGeo = new THREE.SphereGeometry(1, 14, 10);
-    const clouds = [];
-    // Alcak bulutlar kahraman kadrajinin gogunde, yuksekler son durakta (kamera goge bakar).
-    const cloudSpots = [[-34, 14, -85, 3], [8, 16, -100, 3.6], [38, 13, -75, 2.7], [-62, 15, -70, 3.2], [64, 17, -95, 3.4], [-22, 22, -40, 2.4], [18, 26, -50, 3], [-6, 30, -70, 3.4], [34, 18, -30, 2], [-38, 20, -24, 2.2], [8, 34, -22, 2.6], [-14, 40, -6, 2.8], [22, 44, 2, 2.4]];
-    for (const [x, y, z, s] of cloudSpots) {
-        const g = new THREE.Group();
-        for (let i = 0; i < 5; i++) {
-            const p = new THREE.Mesh(cloudGeo, cloudMat);
-            p.position.set((i - 2) * 1.25, (i % 2) * 0.35 + (i === 2 ? 0.7 : 0), (i % 3) * 0.3);
-            p.scale.setScalar(i === 2 ? 1.7 : 1.15 + (i % 2) * 0.2);
-            g.add(p);
-        }
-        g.position.set(x, y, z); g.scale.setScalar(s);
-        scene.add(g); clouds.push(g);
-    }
-
     // ---------------------------------------------------------------- kit (oyunun GLB'leri)
-    const gltf = await new GLTFLoader().loadAsync(root.dataset.kit);
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const gltf = await loader.loadAsync(root.dataset.kit);
     const kit = {};
     for (const n of gltf.scene.children) kit[n.name] = n;
     const kitMats = new Map();
@@ -533,7 +470,7 @@ export async function start(root) {
         const p = b.body.position.clone();
         tmpV.set(p.x, p.y, p.z);
         burst(tmpV, matOf.Core, small ? 10 : 16, null, 1.4);
-        boom(tmpV, 0xc040ff, 1.7);
+        boom(tmpV, 0xc040ff, 0.8);
         smoke(tmpV, 6, 0xd9a6ff, 1.6, 4);
         b.cleared = true; removeBlock(b, false);
         // Kalp kirildi: kale coker (oyunda boss'ta zayif nokta yeter).
@@ -753,22 +690,23 @@ export async function start(root) {
     // ---------------------------------------------------------------- kamera yolu ve duraklar (GSAP ScrollTrigger)
     // Her durak: kamera konumu, bakis noktasi, gorus acisi. Kaydirma ilerledikce bir sonrakine yumusakca gecer (scrub).
     const STOPS = {
-        hero: { p: [0, 6.2, 23.5], t: [0, 4.0, 0], fov: 35 },
-        how: { p: [8, 10.5, 25], t: [0, 3.0, 4], fov: 38 },
-        materials: { p: [-4.8, 5.0, 10.5], t: [0, 3.6, 0], fov: 38, far: 1.45 },
-        boosters: { p: [0, 7.2, 16.5], t: [0, 3.8, 0], fov: 40 },
-        obstacles: { p: [5.5, 7.5, 22], t: [0, 4.0, 1.5], fov: 38 },
-        launchers: { p: [3.6, 3.4, 17.6], t: [0, 2.2, SLING_Z], fov: 34, far: 1.3 },
-        castle: { p: [-9.5, 8.0, 13.5], t: [0, 3.8, 0], fov: 40, far: 1.1 },
-        worlds: { p: [0, 13, 27], t: [0, 2.5, 0], fov: 42 },
-        download: { p: [0, 28, 34], t: [0, 26, -30], fov: 44 },
+        // ox: masaustunde sahnenin yana kaymasi (ekran genisligine oran; + saga, yazi solda / - sola, yazi sagda).
+        hero: { p: [0, 6.2, 23.5], t: [0, 4.0, 0], fov: 35, ox: 0.17 },
+        how: { p: [8, 10.5, 25], t: [0, 3.0, 4], fov: 38, ox: 0.17 },
+        materials: { p: [-4.8, 5.0, 10.5], t: [0, 3.6, 0], fov: 38, far: 1.45, ox: -0.17 },
+        boosters: { p: [0, 7.6, 19.5], t: [0, 3.6, 0], fov: 40, ox: 0.04 },
+        obstacles: { p: [-5.5, 7.5, 22], t: [0, 4.0, 1.5], fov: 38, ox: -0.17 },
+        launchers: { p: [3.6, 3.4, 17.6], t: [0, 2.2, SLING_Z], fov: 34, far: 1.3, ox: 0.15 },
+        castle: { p: [-9.5, 8.0, 13.5], t: [0, 3.8, 0], fov: 40, far: 1.1, ox: 0.17 },
+        worlds: { p: [0, 10, 31], t: [0, 2.6, 0], fov: 46, ox: 0 },
+        download: { p: [0, 28, 34], t: [0, 26, -30], fov: 44, ox: 0 },
     };
-    const cam = { px: 0, py: 40, pz: 30, tx: 0, ty: 3, tz: 0, fov: 40, far: 1 };
+    const cam = { px: 0, py: 40, pz: 30, tx: 0, ty: 3, tz: 0, fov: 40, far: 1, ox: 0.17 };
     const lookAt = new THREE.Vector3();
     const chapters = Array.from(root.querySelectorAll("[data-ch]"));
     let current = "";
     // far: dik (telefon) ekranda kameranin hedeften ne kadar geri cekilecegi (yakin cekimler tasmasin).
-    const asCam = (s) => ({ px: s.p[0], py: s.p[1], pz: s.p[2], tx: s.t[0], ty: s.t[1], tz: s.t[2], fov: s.fov, far: s.far || 1 });
+    const asCam = (s) => ({ px: s.p[0], py: s.p[1], pz: s.p[2], tx: s.t[0], ty: s.t[1], tz: s.t[2], fov: s.fov, far: s.far || 1, ox: s.ox || 0 });
     function setCam(stop) { Object.assign(cam, asCam(stop)); }
 
     // Kamera gecisleri: her duragin basligi ekrana girerken onceki duraktan bu duraga.
@@ -790,27 +728,24 @@ export async function start(root) {
     // Dunyalar: kaydirdikca gok/zemin/tepe renkleri dunyadan dunyaya gecer; adi rozet gosterir.
     const worldEl = root.querySelector("[data-ch='worlds']");
     const worldNames = Array.from(root.querySelectorAll("[data-world]"));
-    const wc = { sky: new THREE.Color(), hor: new THREE.Color(), ground: new THREE.Color(), hill: new THREE.Color(), leaf: new THREE.Color() };
     const c1 = new THREE.Color(), c2 = new THREE.Color();
     const WP = { pos: 0 };
-    let worldShown = -1, lastTf = 1;
+    let worldShown = -1, lastDt = 0.016;
     if (worldEl) ScrollTrigger.create({
         trigger: worldEl, start: "top 60%", end: "bottom 40%",
-        onUpdate: (s) => { if (s.isActive) { gsap.killTweensOf(WP); WP.pos = s.progress * (WORLDS.length - 1); } },
+        onUpdate: (s) => { if (s.isActive) { gsap.killTweensOf(WP); WP.pos = s.progress * (LOOKS.length - 1); } },
         // Dunyalardan cikinca (son durak / geri kaydirma) koy renklerine yumusakca donulur.
         onLeave: () => gsap.to(WP, { pos: 0, duration: 1.6, ease: "power2.inOut" }),
         onLeaveBack: () => gsap.to(WP, { pos: 0, duration: 0.8 }),
     });
     function applyWorld() {
         const worldPos = WP.pos;
-        const i = Math.min(Math.floor(worldPos), WORLDS.length - 2);
-        const f = smooth(Math.min(Math.max(worldPos - i, 0), 1));
-        for (const key of ["sky", "hor", "ground", "hill", "leaf"]) wc[key].copy(c1.set(WORLDS[i][key])).lerp(c2.set(WORLDS[i + 1][key]), f);
-        skyU.top.value.copy(wc.sky); skyU.hor.value.copy(wc.hor); fogColor.copy(wc.hor);
-        groundMat.color.copy(wc.ground); hillMat.color.copy(wc.hill); treeLeaf.color.copy(wc.leaf);
-        // Agac yogunlugu dunyaya gore (colde agac yok): agaclar kuculup kaybolur.
-        const tf = WORLDS[i].trees + (WORLDS[i + 1].trees - WORLDS[i].trees) * f;
-        if (tf !== lastTf) { lastTf = tf; for (const g of treeGroups) { g.scale.setScalar(Math.max(g.userData.s * tf, 0.001)); g.visible = tf > 0.02; } }
+        const w = backdrop.update(lastDt, worldPos, gsap, camera);
+        fogColor.copy(w.haze);
+        groundMat.color.copy(c1.set(w.groundA)).lerp(c2.set(w.groundB), w.f);
+        sun.color.copy(c1.set(w.sunA)).lerp(c2.set(w.sunB), w.f);
+        hemi.color.copy(c1.set(w.skyTopA)).lerp(c2.set(w.skyTopB), w.f).lerp(c2.set(0xffffff), 0.45);
+        hemi.groundColor.copy(groundMat.color);
         const shown = Math.round(worldPos);
         if (shown !== worldShown) {
             worldShown = shown;
@@ -859,20 +794,25 @@ export async function start(root) {
         renderer.setSize(vw, vh, false);
         if (composer) { composer.setSize(vw, vh); }
         camera.aspect = vw / vh;
-        // Kadraj: masaustunde yazi solda -> sahne saga kayar; mobilde yazi altta -> sahne yukari kayar.
-        const wide = vw >= 900 && vw / vh > 1.1;
-        const offX = wide ? -vw * 0.17 : 0;
-        const offY = wide ? 0 : vh * 0.1;
-        camera.setViewOffset(vw, vh, offX, offY, vw, vh);
-        // Kazanma yazisi ve bildirim sahnedeki yapinin ustunde dursun (masaustunde yapi saga kayik).
-        const cx = wide ? "67%" : "50%";
-        stage.querySelector("[data-win]").style.left = cx;
-        stage.querySelector("[data-toast]").style.left = cx;
+        // Kadraj: masaustunde sahne duragin yazisinin karsi tarafina kayar (cam.ox); mobilde yazi altta -> sahne yukari kayar.
+        wide = vw >= 900 && vw / vh > 1.1;
+        lastOx = NaN;
         fovBoost = vw / vh < 0.75 ? 1.28 : vw / vh < 1.1 ? 1.12 : 1;
         portrait = vw / vh < 0.9;
         camera.updateProjectionMatrix();
     }
-    let fovBoost = 1, portrait = false;
+    let fovBoost = 1, portrait = false, wide = false, lastOx = NaN;
+    const winEl = stage.querySelector("[data-win]"), toastEl = stage.querySelector("[data-toast]");
+    function applyOffset() {
+        const ox = wide ? cam.ox : 0;
+        if (Math.abs(ox - lastOx) < 0.001) return false;
+        lastOx = ox;
+        camera.setViewOffset(vw, vh, -vw * ox, wide ? 0 : vh * 0.1, vw, vh);
+        // Kazanma yazisi ve bildirim sahnedeki yapinin ustunde dursun.
+        const cx = (50 + ox * 100).toFixed(1) + "%";
+        winEl.style.left = cx; toastEl.style.left = cx;
+        return true;
+    }
     let composer = null;
     if (!small) {
         composer = new EffectComposer(renderer);
@@ -913,7 +853,7 @@ export async function start(root) {
         }
         updateShards(dt); updatePuffs(dt);
         checkWin();
-        for (let i = 0; i < clouds.length; i++) { const c = clouds[i]; c.position.x += dt * (0.25 + (i % 3) * 0.12); if (c.position.x > 60) c.position.x = -60; }
+        lastDt = dt;
         applyWorld();
 
         // Ipucu ve gosteri.
@@ -936,6 +876,7 @@ export async function start(root) {
         camera.position.set(cam.tx + (cam.px - cam.tx) * back, cam.ty + (cam.py - cam.ty) * back, cam.tz + (cam.pz - cam.tz) * back);
         if (shake > 0) { shake = Math.max(0, shake - dt); const s = shake * 0.35; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; }
         camera.lookAt(lookAt);
+        if (applyOffset()) camera.updateProjectionMatrix();
         const f = cam.fov * fovBoost;
         if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
         if (composer) composer.render(); else renderer.render(scene, camera);
@@ -954,6 +895,19 @@ export async function start(root) {
         gsap.to(cam, { ...asCam(startStop), duration: 1.8, ease: "power3.out" });
     } else ScrollTrigger.update();
     loop();
+    // Dekor kiti (oyunun agaclari, degirmen, fener...) sahne acildiktan sonra, ilk yuku yavaslatmadan.
+    setTimeout(() => { loader.loadAsync(root.dataset.decor).then((g) => backdrop.setKit(g.scene)).catch(() => {}); }, 400);
+    // "Ilk kuleni yik" dugmesi: ziyaretci icin ilk atisi yapar (dokunmayi da ogretir).
+    const tryBtn = root.querySelector("[data-try]");
+    if (tryBtn) tryBtn.addEventListener("click", () => {
+        userActed(); everTapped = true; ring.visible = false; hud.hint(false);
+        aimAt((b) => b.k === "G" && b.body.position.y > TABLE_Y + 1.5);
+    });
+    // Duraklardaki yesil dugme: o duragi hemen gosterir (cam, turbin araligi, kalp tasi...).
+    for (const b of root.querySelectorAll("[data-act]")) b.addEventListener("click", () => {
+        userActed(); everTapped = true; ring.visible = false;
+        if (DEMOS[current]) DEMOS[current]();
+    });
     // Ekran goruntusu testleri icin: bloklarin ekran konumu (yalniz okuma).
     root.bbBlocks = () => blocks.map((b) => { tmpV.set(b.body.position.x, b.body.position.y, b.body.position.z + 0.45).project(camera); const r = canvas.getBoundingClientRect(); return { k: b.k, x: r.left + (tmpV.x + 1) / 2 * r.width, y: r.top + (1 - tmpV.y) / 2 * r.height }; });
     return { scene };
@@ -965,24 +919,6 @@ export async function start(root) {
 function smooth(x) { return x * x * (3 - 2 * x); }
 function firstMat(node) { let m = null; node.traverse((o) => { if (!m && o.isMesh) m = o.material; }); return m; }
 
-// Zemin dokusu: acik gri cimen lekeleri ve yonca benekleri (renk malzemeden gelir).
-function paintGround() {
-    const c = document.createElement("canvas"); c.width = c.height = 256;
-    const g = c.getContext("2d");
-    g.fillStyle = "#e9e9e9"; g.fillRect(0, 0, 256, 256);
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 90; i++) {
-        const x = rnd() * 256, y = rnd() * 256, r = 4 + rnd() * 16, l = rnd() > 0.5 ? 255 : 200;
-        g.fillStyle = `rgba(${l},${l},${l},${0.25 + rnd() * 0.3})`;
-        g.beginPath(); g.ellipse(x, y, r, r * 0.6, rnd() * 3, 0, Math.PI * 2); g.fill();
-    }
-    for (let i = 0; i < 40; i++) {
-        const x = rnd() * 256, y = rnd() * 256;
-        g.fillStyle = "rgba(170,170,170,0.5)";
-        for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + Math.cos(k * 2.1) * 2.6, y + Math.sin(k * 2.1) * 2.6, 2.4, 0, Math.PI * 2); g.fill(); }
-    }
-    return c;
-}
 function paintPuff() {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d");
