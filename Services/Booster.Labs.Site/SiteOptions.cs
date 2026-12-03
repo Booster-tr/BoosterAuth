@@ -36,7 +36,7 @@ public sealed class LegalInfo
     public string HostingLocation { get; set; } = "[[SUNUCU_SAGLAYICI_VE_ULKE]]";
 
     /// <summary>Sunucu/hata kayitlarinin (IP icerebilir) saklama suresi, GUN (sayi); kodda tanimli degil, isletimde belirlenir.</summary>
-    public string LogRetentionDays { get; set; } = "[[LOG_SAKLAMA_GUN]]";
+    public string LogRetentionDays { get; set; } = "90";
 
     /// <summary>Doldurulmamis yer tutucu mu (sayfada vurgulanir; yayindan once doldurulmali).</summary>
     public static bool IsPlaceholder(string? v) =>
