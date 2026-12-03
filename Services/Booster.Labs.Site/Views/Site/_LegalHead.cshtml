@@ -6,9 +6,9 @@
     var draft = LegalInfo.IsPlaceholder(L.ControllerName) || LegalInfo.IsPlaceholder(L.Address) || LegalInfo.IsPlaceholder(L.Email);
 }
 <section class="legal-hero">
-    <div class="wrap narrow">
+    <div class="wrap">
         <p class="crumb"><a href="/@Model.Lang">@SiteCatalog.GameName</a> / <a href="/@Model.Lang/legal">@Model.T("legal.toc")</a></p>
-        <h1>@Model.Page.SeoTitle(Model.Lang).Split(" — ")[0]</h1>
+        <h1>@Model.Page.SeoTitle(Model.Lang)</h1>
         <p class="legal-meta">@Model.T("legal.updated"): <time datetime="@SiteCatalog.LegalUpdated.ToString("yyyy-MM-dd")">@Model.Date(SiteCatalog.LegalUpdated)</time></p>
         @if (draft)
         {
@@ -17,10 +17,10 @@
     </div>
 </section>
 <nav class="legal-nav" aria-label="@Model.T("legal.toc")">
-    <div class="wrap narrow">
+    <div class="wrap">
         @foreach (var p in SiteCatalog.LegalPages)
         {
-            <a href="@p.Path(Model.Lang)" aria-current="@(p == Model.Page ? "page" : null)">@p.SeoTitle(Model.Lang).Split(" — ")[0]</a>
+            <a href="@p.Path(Model.Lang)" aria-current="@(p == Model.Page ? "page" : null)">@p.SeoTitle(Model.Lang)</a>
         }
     </div>
 </nav>

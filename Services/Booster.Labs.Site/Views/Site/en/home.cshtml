@@ -1,4 +1,5 @@
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Fv
+@inject SiteOptions Options
 @{
     var m = (SitePageModel)Model!; var lang = m.Lang;
     var hero3d = Fv.AddFileVersionToPath(Context.Request.PathBase, "/js/hero3d.js");
@@ -7,202 +8,131 @@
     <partial name="~/Views/Site/_GameJsonLd.cshtml" model="m" />
 }
 
-<section class="bb-hero" id="top" data-hero data-module="@hero3d">
-    <div class="sky" aria-hidden="true">
-        <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span>
-    </div>
+<section class="hero" id="top" data-hero data-module="@hero3d">
     <div class="hero-poster" aria-hidden="true"></div>
     <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
     <div class="wrap hero-in">
-        <div class="hero-copy">
-            <img class="hero-logo" src="~/img/bb/logo.webp" alt="Block Boosters" width="720" height="369" fetchpriority="high" />
-            <h1>Pull, release, <span class="pop">smash!</span></h1>
-            <p class="lead">
-                Launch the ball and bring towers crashing down with real physics. 7 worlds, 700 levels,
-                boss castles, 10 launchers and weekly Castle tournaments are waiting for you.
-            </p>
-            <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
-            <p class="hero-hint" data-hero-hint>Tap the scene: launch the ball, topple the tower!</p>
-        </div>
+        <h1 class="hero-title"><span>Pull.</span> <span>Release.</span> <span>Smash.</span></h1>
+        <p class="hero-lead">Launch the ball and bring block towers crashing down with real physics. Every collapse is different, every shot is yours.</p>
+        <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
+        <p class="hero-hint" data-hero-hint>Touch the scene, pull back and let go</p>
     </div>
-    <a class="scroll-cue" href="#play" aria-label="Scroll down"><span></span></a>
 </section>
 
-<section class="sec sec-play" id="play">
-    <div class="floaters" aria-hidden="true">
-        <img class="floaty f1" data-depth="0.25" src="~/img/bb/icons/booster-tnt.webp" alt="" width="80" height="80" loading="lazy" />
-        <img class="floaty f2" data-depth="-0.18" src="~/img/bb/icons/star-on.webp" alt="" width="64" height="64" loading="lazy" />
-    </div>
-    <div class="wrap split-2">
+<section class="band play" id="play">
+    <div class="wrap play-in">
         <div>
-            <span class="kicker reveal">How to play</span>
-            <h2 class="reveal reveal-d1">Three moves, endless destruction</h2>
-            <ol class="steps">
-                <li class="step reveal"><b>1</b><div><h3>Pull</h3><p>Press and drag back. A dotted aiming arc shows where the ball will fly.</p></div></li>
-                <li class="step reveal reveal-d1"><b>2</b><div><h3>Release</h3><p>Lift your finger and the ball flies on a ballistic arc. You choose the angle and the power.</p></div></li>
-                <li class="step reveal reveal-d2"><b>3</b><div><h3>Smash</h3><p>Break every block on the table or knock it off. Fewer shots, more stars!</p></div></li>
+            <h2>Your finger is the slingshot</h2>
+            <ol class="aim-steps">
+                <li><b>Pull</b><span>Press and drag back. A dotted aiming line shows where the ball will fly.</span></li>
+                <li><b>Release</b><span>Lift your finger and the ball flies on an arc. You choose the angle and the power.</span></li>
+                <li><b>Smash</b><span>Break every block on the table or knock it off. Fewer shots, more stars.</span></li>
             </ol>
-            <p class="note-soft reveal">Wood, stone, glass, metal, ice and tin: every material has its own weight and toughness. Sliding and spinning tables, obstacle bars and a boss every 25 levels keep you on your toes.</p>
+            <p class="aside">Wood, stone, glass, metal, ice, tin: every material breaks and topples in its own way. Sliding and spinning tables, obstacles and boss castles make it harder.</p>
         </div>
-        <div class="phone-stage reveal reveal-d1">
-            <figure class="phone tilt" data-tilt><img src="~/img/bb/shots/play-forest.webp" alt="A pine forest level: aiming the slingshot at blocks on a table" width="405" height="720" loading="lazy" /></figure>
-            <figure class="phone phone-back" aria-hidden="true"><img src="~/img/bb/shots/play-snow.webp" alt="" width="405" height="720" loading="lazy" /></figure>
-        </div>
+        <figure class="phone"><img src="~/img/bb/shots/play-forest.webp" alt="A pine forest level: aiming at blocks on a table" width="405" height="720" loading="lazy" /></figure>
     </div>
+</section>
+
+<section class="band worlds" id="worlds">
     <div class="wrap">
-        <ul class="stats-row">
-            <li class="reveal"><b>7</b><span>worlds</span></li>
-            <li class="reveal reveal-d1"><b>700</b><span>levels</span></li>
-            <li class="reveal reveal-d2"><b>28</b><span>boss castles</span></li>
-            <li class="reveal reveal-d3"><b>10</b><span>launchers</span></li>
+        <h2>Every world, a new view</h2>
+        <p class="sub">Hundreds of levels across many worlds. A boss castle waits at the end of each one; break its heart and the next world opens.</p>
+    </div>
+    <ul class="postcards" tabindex="0" aria-label="A few of the worlds">
+        <li><img src="~/img/bb/worlds/w1.webp" alt="" width="480" height="353" loading="lazy" /><b>Village</b></li>
+        <li><img src="~/img/bb/worlds/w2.webp" alt="" width="480" height="353" loading="lazy" /><b>Harbor</b></li>
+        <li><img src="~/img/bb/worlds/w3.webp" alt="" width="480" height="353" loading="lazy" /><b>Volcano</b></li>
+        <li><img src="~/img/bb/worlds/w5.webp" alt="" width="480" height="353" loading="lazy" /><b>Desert Caravan</b></li>
+        <li><img src="~/img/bb/worlds/w6.webp" alt="" width="480" height="353" loading="lazy" /><b>Glacier Valley</b></li>
+        <li class="more"><b>And more on the way</b><span>New worlds and event levels arrive over time.</span></li>
+    </ul>
+</section>
+
+<section class="band arsenal" id="arsenal">
+    <div class="wrap">
+        <h2>From slingshot to Golden Throne</h2>
+        <p class="sub">Each launcher shoots differently and has its own edge against certain materials. The strongest is not always the right pick.</p>
+        <ul class="shelf">
+            <li><img src="~/img/bb/icons/weapon-sling.webp" alt="" width="160" height="160" loading="lazy" /><b>Slingshot</b></li>
+            <li><img src="~/img/bb/icons/weapon-catapult.webp" alt="" width="160" height="160" loading="lazy" /><b>Catapult</b></li>
+            <li><img src="~/img/bb/icons/weapon-cannon.webp" alt="" width="160" height="160" loading="lazy" /><b>Cannon</b></li>
+            <li><img src="~/img/bb/icons/weapon-pirate-cannon.webp" alt="" width="160" height="160" loading="lazy" /><b>Pirate Cannon</b></li>
+            <li><img src="~/img/bb/icons/weapon-dragon-mouth.webp" alt="" width="160" height="160" loading="lazy" /><b>Dragon Mouth</b></li>
+            <li><img src="~/img/bb/icons/weapon-golden-throne.webp" alt="" width="160" height="160" loading="lazy" /><b>Golden Throne</b></li>
+        </ul>
+        <p class="shelf-note">…and more.</p>
+
+        <h3>Boosters</h3>
+        <ul class="boosts">
+            <li><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" loading="lazy" /><span><b>TNT</b> Pull, throw, boom.</span></li>
+            <li><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Lightning</b> Chains from block to block.</span></li>
+            <li><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Triple shot</b> Three balls at once.</span></li>
+            <li><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Giant ball</b> Your next shot, supersized.</span></li>
+            <li><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" loading="lazy" /><span><b>Freeze</b> Blocks shatter like glass.</span></li>
+            <li><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" loading="lazy" /><span><b>+Balls</b> Extra shots.</span></li>
         </ul>
     </div>
 </section>
 
-<section class="sec sec-worlds" id="worlds">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Worlds</span>
-            <h2 class="reveal reveal-d1">From the village to the glaciers: 7 worlds</h2>
-            <p class="lead reveal reveal-d2">100 levels per world and a boss every 25 levels. Break the big boss's heart stone on level 100 to open the gate to the next world.</p>
-        </div>
-        <ul class="worlds">
-            <li class="world reveal" data-tilt><img src="~/img/bb/worlds/w1.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 1</small><h3>Village</h3></div></li>
-            <li class="world reveal reveal-d1" data-tilt><img src="~/img/bb/worlds/w2.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 2</small><h3>Harbor</h3></div></li>
-            <li class="world reveal reveal-d2" data-tilt><img src="~/img/bb/worlds/w3.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 3</small><h3>Volcano</h3></div></li>
-            <li class="world reveal reveal-d3" data-tilt><img src="~/img/bb/worlds/w4.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 4</small><h3>Pine Forest</h3></div></li>
-            <li class="world reveal" data-tilt><img src="~/img/bb/worlds/w5.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 5</small><h3>Desert Caravan</h3></div></li>
-            <li class="world reveal reveal-d1" data-tilt><img src="~/img/bb/worlds/w6.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 6</small><h3>Glacier Valley</h3></div></li>
-            <li class="world reveal reveal-d2" data-tilt><img src="~/img/bb/worlds/w7.webp" alt="" width="480" height="353" loading="lazy" /><div><small>World 7</small><h3>Bamboo Garden</h3></div></li>
-        </ul>
-    </div>
-</section>
-
-<section class="sec sec-launchers" id="launchers">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Launchers</span>
-            <h2 class="reveal reveal-d1">From the Slingshot to the Golden Throne: 10 launchers</h2>
-            <p class="lead reveal reveal-d2">Each launcher shoots differently and has its own edge against certain materials. The strongest is not always the right pick: choose for the level.</p>
-        </div>
-        <ul class="launchers">
-            <li class="launcher reveal" data-tilt><img src="~/img/bb/icons/weapon-sling.webp" alt="" width="160" height="160" loading="lazy" /><h3>Slingshot</h3><p>Everyone's first weapon: pull, release, smash!</p></li>
-            <li class="launcher reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Catapult</h3><p>Heavy shots that shatter wood.</p></li>
-            <li class="launcher reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-cannon.webp" alt="" width="160" height="160" loading="lazy" /><h3>Cannon</h3><p>The hardest hitter: topple towers in one shot.</p></li>
-            <li class="launcher premium reveal" data-tilt><img src="~/img/bb/icons/weapon-ballista.webp" alt="" width="160" height="160" loading="lazy" /><h3>Ballista</h3><p>+1 shot every level.</p></li>
-            <li class="launcher premium reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-pirate-cannon.webp" alt="" width="160" height="160" loading="lazy" /><h3>Pirate Cannon</h3><p>Every shot hits 5% harder.</p></li>
-            <li class="launcher premium reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-ice-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Ice Catapult</h3><p>+1 shot and 3% power.</p></li>
-            <li class="launcher premium reveal" data-tilt><img src="~/img/bb/icons/weapon-robot-arm.webp" alt="" width="160" height="160" loading="lazy" /><h3>Robot Arm</h3><p>Every shot hits 6% harder.</p></li>
-            <li class="launcher premium reveal reveal-d1" data-tilt><img src="~/img/bb/icons/weapon-dragon-mouth.webp" alt="" width="160" height="160" loading="lazy" /><h3>Dragon Mouth</h3><p>+2 shots every level.</p></li>
-            <li class="launcher premium reveal reveal-d2" data-tilt><img src="~/img/bb/icons/weapon-titan-catapult.webp" alt="" width="160" height="160" loading="lazy" /><h3>Titan Catapult</h3><p>8% power and +1 shot.</p></li>
-            <li class="launcher premium reveal reveal-d3" data-tilt><img src="~/img/bb/icons/weapon-golden-throne.webp" alt="" width="160" height="160" loading="lazy" /><h3>Golden Throne</h3><p>+10% gold and +1 shot.</p></li>
-        </ul>
-        <p class="center note-soft reveal">Starred cards are premium launchers: buy once, no upgrades needed.</p>
-    </div>
-</section>
-
-<section class="sec sec-boosters" id="boosters">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Boosters</span>
-            <h2 class="reveal reveal-d1">Your secret weapon for tough levels</h2>
-            <p class="lead reveal reveal-d2">Pick them before the level, tap them whenever you like in play.</p>
-        </div>
-        <ul class="boosters">
-            <li class="booster reveal"><img src="~/img/bb/icons/booster-extra-balls.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>+Balls</h3><p>Extra shots.</p></div></li>
-            <li class="booster reveal reveal-d1"><img src="~/img/bb/icons/booster-giant-ball.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Giant ball</h3><p>Your next shot is a giant ball.</p></div></li>
-            <li class="booster reveal reveal-d2"><img src="~/img/bb/icons/booster-tnt.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>TNT</h3><p>Pull, throw, BOOM! A giant blast.</p></div></li>
-            <li class="booster reveal"><img src="~/img/bb/icons/booster-lightning.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Lightning</h3><p>Lightning that chains from block to block.</p></div></li>
-            <li class="booster reveal reveal-d1"><img src="~/img/bb/icons/booster-triple-shot.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Triple shot</h3><p>Three balls in one shot.</p></div></li>
-            <li class="booster reveal reveal-d2"><img src="~/img/bb/icons/booster-freeze.webp" alt="" width="160" height="160" loading="lazy" /><div><h3>Freeze</h3><p>Blocks turn to ice and shatter like glass.</p></div></li>
-        </ul>
-    </div>
-</section>
-
-<section class="sec sec-castle" id="castle">
-    <div class="wrap split-2">
-        <div class="phone-stage reveal">
-            <figure class="phone tilt" data-tilt><img src="~/img/bb/shots/castle.webp" alt="Castle screen: design your castle and join duels" width="405" height="720" loading="lazy" /></figure>
-            <figure class="phone phone-back" aria-hidden="true"><img src="~/img/bb/shots/tournament.webp" alt="" width="405" height="720" loading="lazy" /></figure>
-        </div>
+<section class="band castle" id="castle">
+    <div class="wrap castle-in">
+        <figure class="phone"><img src="~/img/bb/shots/castle.webp" alt="Castle screen: design your castle and join duels" width="405" height="720" loading="lazy" /></figure>
         <div>
-            <span class="kicker reveal">Castle · Tournament · Leagues</span>
-            <h2 class="reveal reveal-d1">Build your castle, smash theirs</h2>
-            <ul class="ticks-bb">
-                <li class="reveal"><b>Design your castle:</b> arrange your blocks on the table and build your own fortress.</li>
-                <li class="reveal reveal-d1"><b>Duel:</b> attack real players' castles; every block that falls earns points.</li>
-                <li class="reveal reveal-d2"><b>Weekly tournament:</b> groups of 30, ending Sunday 12:00 (Turkey time). Medals for the top three!</li>
-                <li class="reveal reveal-d3"><b>Leagues:</b> climb up or hold your league; spend medals on new block packs.</li>
-            </ul>
-            <ul class="leagues reveal" aria-label="Leagues">
+            <h2>Build your castle, smash theirs</h2>
+            <p>Arrange your blocks on the table and design your own castle. In duels you attack real players' castles; every block that falls earns points.</p>
+            <p>Race your group in the weekly tournament, with medals for the top spots. Climb the leagues and spend medals on new block packs.</p>
+            <ol class="podium" aria-label="Leagues, bottom to top">
                 <li><img src="~/img/bb/icons/league-bronze.webp" alt="" width="160" height="160" loading="lazy" /><span>Bronze</span></li>
                 <li><img src="~/img/bb/icons/league-silver.webp" alt="" width="160" height="160" loading="lazy" /><span>Silver</span></li>
                 <li><img src="~/img/bb/icons/league-gold.webp" alt="" width="160" height="160" loading="lazy" /><span>Gold</span></li>
                 <li><img src="~/img/bb/icons/league-diamond.webp" alt="" width="160" height="160" loading="lazy" /><span>Diamond</span></li>
                 <li><img src="~/img/bb/icons/league-champion.webp" alt="" width="160" height="160" loading="lazy" /><span>Champion</span></li>
-            </ul>
+            </ol>
         </div>
     </div>
 </section>
 
-<section class="sec sec-events" id="events">
+<section class="band daily" id="daily">
     <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Events and leaderboards</span>
-            <h2 class="reveal reveal-d1">A new reason to play every day</h2>
-        </div>
-        <ul class="cards-bb">
-            <li class="card-bb reveal" data-tilt><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><h3>Special-day events</h3><p>Event worlds with their own levels and rewards on special days such as New Year.</p></li>
-            <li class="card-bb reveal reveal-d1" data-tilt><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><h3>Daily reward</h3><p>Log in every day, grow your streak, collect rewards. A surprise gift on your birthday!</p></li>
-            <li class="card-bb reveal reveal-d2" data-tilt><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><h3>Leaderboard</h3><p>Collect stars, climb the leaderboard and claim your reward when the period ends.</p></li>
-            <li class="card-bb reveal reveal-d3" data-tilt><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><h3>Friends</h3><p>Add friends by code, send gifts and see which level everyone is on.</p></li>
+        <h2>A reason to play every day</h2>
+        <ul class="reasons">
+            <li><img src="~/img/bb/icons/daily.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Daily reward</b><span>Log in every day and grow your streak. There's a surprise on your birthday too.</span></div></li>
+            <li><img src="~/img/bb/icons/events.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Special-day events</b><span>Holiday and New Year events with their own levels and rewards.</span></div></li>
+            <li><img src="~/img/bb/icons/nav-leaderboard.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Leaderboard</b><span>Collect stars, climb the leaderboard, claim your reward when the period ends.</span></div></li>
+            <li><img src="~/img/bb/icons/friends.webp" alt="" width="160" height="160" loading="lazy" /><div><b>Friends</b><span>Add friends by code, send gifts, see who is on which level.</span></div></li>
         </ul>
     </div>
 </section>
 
-<section class="sec sec-gallery" id="gallery">
-    <div class="wrap">
-        <div class="head center">
-            <span class="kicker reveal">Screenshots</span>
-            <h2 class="reveal reveal-d1">Straight from the game</h2>
-        </div>
-    </div>
-    <div class="gallery" tabindex="0" role="region" aria-label="Screenshots (scroll sideways)">
+<section class="band gallery-band" id="gallery">
+    <div class="wrap"><h2>Straight from the game</h2></div>
+    <div class="gallery" tabindex="0" role="region" aria-label="Screenshots, scroll sideways">
         <figure class="phone"><img src="~/img/bb/shots/play-harbor.webp" alt="A table on the beach in the Harbor world" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/play-volcano.webp" alt="A Volcano level with TNT stones" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/play-snow.webp" alt="A big structure in a snowy event level" width="405" height="720" loading="lazy" /></figure>
-        <figure class="phone"><img src="~/img/bb/shots/lobby.webp" alt="Bamboo Garden world map with a boss level" width="405" height="720" loading="lazy" /></figure>
         <figure class="phone"><img src="~/img/bb/shots/battle.webp" alt="Castle destroyed result screen" width="405" height="720" loading="lazy" /></figure>
-        <figure class="phone"><img src="~/img/bb/shots/tournament.webp" alt="Tournament finished reward screen" width="405" height="720" loading="lazy" /></figure>
-        <figure class="phone"><img src="~/img/bb/shots/play-forest.webp" alt="A level in the pine forest" width="405" height="720" loading="lazy" /></figure>
+        <figure class="phone"><img src="~/img/bb/shots/tournament.webp" alt="Tournament reward screen" width="405" height="720" loading="lazy" /></figure>
     </div>
 </section>
 
-<section class="sec sec-faq" id="faq">
-    <div class="wrap narrow">
-        <div class="head center">
-            <span class="kicker reveal">FAQ</span>
-            <h2 class="reveal reveal-d1">Frequently asked questions</h2>
-        </div>
-        <div class="faq">
-            <details class="reveal"><summary>Is Block Boosters free?</summary><p>Yes, the game is free to download and play. It contains optional in-app purchases (diamond packs, premium launchers) and ads; watching rewarded ads is entirely optional.</p></details>
-            <details class="reveal"><summary>Which devices will it run on?</summary><p>It is being prepared for Android and iOS. Coming soon to Google Play and the App Store.</p></details>
-            <details class="reveal"><summary>Do I need an internet connection and an account?</summary><p>Yes. Your progress, inventory and purchases are stored on our server, so you sign in with a Booster account and need to be online. Your progress stays safe even if you change phones.</p></details>
-            <details class="reveal"><summary>How do lives refill?</summary><p>You have 5 lives; each lost life refills by itself every 30 minutes. With the unlimited lives booster you can play for a while without waiting.</p></details>
-            <details class="reveal"><summary>Which languages?</summary><p>Turkish and English. More languages are on the way.</p></details>
-            <details class="reveal"><summary>How do I delete my account and data?</summary><p>See <a href="/@lang/legal/delete-account">Account and data deletion</a>. Which data we process and why is explained in the <a href="/@lang/legal/privacy">Privacy Policy</a>.</p></details>
+<section class="band faq" id="faq">
+    <div class="wrap faq-in">
+        <h2>Questions</h2>
+        <div class="qa">
+            <details><summary>Is Block Boosters free?</summary><p>Yes, it is free to download and play. It has optional in-app purchases and ads; watching rewarded ads is entirely optional.</p></details>
+            <details><summary>Which devices will it run on?</summary><p>It is being prepared for Android and iOS. Coming soon to Google Play and the App Store.</p></details>
+            <details><summary>Do I need an internet connection and an account?</summary><p>Yes. Your progress and purchases are stored in your game account on our server, so nothing is lost when you change phones. That is why you sign in and need to be online.</p></details>
+            <details><summary>How do lives refill?</summary><p>Lost lives refill by themselves over time. If you don't want to wait, there's an unlimited lives booster.</p></details>
+            <details><summary>How do I delete my account?</summary><p>See <a href="/@lang/legal/delete-account">Account and data deletion</a>. Which data we process and why is in the <a href="/@lang/legal/privacy">Privacy Policy</a>.</p></details>
         </div>
     </div>
 </section>
 
-<section class="sec sec-download" id="download">
-    <div class="wrap">
-        <div class="cta-bb reveal">
-            <img class="cta-logo" src="~/img/bb/logo.webp" alt="" width="720" height="369" loading="lazy" />
-            <h2>Landing in your pocket soon!</h2>
-            <p class="lead">Block Boosters is coming to Android and iOS. Write to us to hear first about the launch, or for partnerships and press.</p>
-            <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
-            <div class="actions center"><a class="btn btn-play btn-lg" href="/@lang/contact">@m.T("cta.contact")</a></div>
-        </div>
+<section class="band download" id="download">
+    <div class="wrap download-in">
+        <h2>In your pocket soon</h2>
+        <p>Block Boosters is coming to Android and iOS. To hear first about the launch, or for press and partnerships, write to <a href="mailto:@Options.ContactEmail">@Options.ContactEmail</a></p>
+        <partial name="~/Views/Site/_StoreButtons.cshtml" model="m" />
     </div>
 </section>

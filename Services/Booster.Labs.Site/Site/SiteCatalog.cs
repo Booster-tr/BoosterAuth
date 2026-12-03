@@ -1,15 +1,15 @@
 namespace Booster.Labs.Site;
 
 /// <summary>
-/// Sitenin sayfa kaydi, dilleri ve ortak (chrome) metinleri. Sayfa GOVDE metinleri dile ozel
-/// gorunumlerdedir (Views/Site/{dil}/{View}.cshtml); burada menu/footer/dugme gibi ortak yazilar
-/// ve SEO basligi/aciklamasi ("page.{View}.title|desc") tutulur.
+/// Sitenin sayfa kaydi, dilleri ve ortak (chrome) metinleri. Site YALNIZCA Block Boosters'in sitesidir.
+/// Sayfa GOVDE metinleri dile ozel gorunumlerdedir (Views/Site/{dil}/{View}.cshtml); burada menu/footer/dugme
+/// gibi ortak yazilar ve SEO basligi/aciklamasi ("page.{View}.title|desc") tutulur.
+/// Icerik kurali: bolum/dunya/atici SAYISI yazilmaz (oyun buyudukce site degismesin): "yuzlerce bolum", "bircok dunya".
 /// Yeni sayfa: All listesine kayit + metin anahtarlari + dillerde gorunum.
 /// Yeni dil: Languages + Locales + Strings sozlugu + Views/Site/{dil}/ (eksik gorunum Ingilizceye duser).
 /// </summary>
 public static class SiteCatalog
 {
-    public const string CompanyName = "Boosters Labs";
     public const string GameName = "Block Boosters";
     public const string DefaultLanguage = "tr";
 
@@ -36,14 +36,9 @@ public static class SiteCatalog
         public string Path(string lang) => Slug.Length == 0 ? $"/{lang}" : $"/{lang}/{Slug}";
     }
 
-    // Ana sayfa = Block Boosters tanitimi (www simdilik oyunun sitesi). Kurumsal sayfalar ikincil.
     public static readonly Page Home = new("", "home");
-    public static readonly Page Products = new("products", "products");
-    public static readonly Page BoostersAuth = new("products/boosters-auth", "boosters-auth");
-    public static readonly Page Games = new("games", "games");
-    public static readonly Page About = new("about", "about");
-    public static readonly Page Contact = new("contact", "contact");
 
+    // Sozlesme adresleri SABIT: oyunun icinden bu adreslere baglanilir; degistirmeyin.
     public static readonly Page Legal = new("legal", "legal", Legal: true);
     public static readonly Page Privacy = new("legal/privacy", "privacy", Legal: true);
     public static readonly Page Terms = new("legal/terms", "terms", Legal: true);
@@ -53,13 +48,17 @@ public static class SiteCatalog
 
     public static readonly IReadOnlyList<Page> LegalPages = [Privacy, Terms, Kvkk, DeleteAccount, Cookies];
 
-    public static readonly IReadOnlyList<Page> All =
-        [Home, Legal, Privacy, Terms, Kvkk, DeleteAccount, Cookies, Products, BoostersAuth, Games, About, Contact];
+    public static readonly IReadOnlyList<Page> All = [Home, Legal, Privacy, Terms, Kvkk, DeleteAccount, Cookies];
 
-    /// <summary>Eski adresler -> yeni (301). Block Boosters sayfasi artik ana sayfa.</summary>
+    /// <summary>Eski adresler -> yeni (301). Eski kurumsal sayfalar kaldirildi; hepsi ana sayfaya.</summary>
     public static readonly IReadOnlyDictionary<string, string> Moved = new Dictionary<string, string>
     {
         ["games/block-boosters"] = "",
+        ["games"] = "",
+        ["about"] = "",
+        ["products"] = "",
+        ["products/boosters-auth"] = "",
+        ["contact"] = "",
     };
 
     public static Page? Find(string slug) => All.FirstOrDefault(p => p.Slug == slug);
@@ -88,30 +87,20 @@ public static class SiteCatalog
     {
         ["tr"] = new(StringComparer.Ordinal)
         {
-            ["page.home.title"] = "Block Boosters — Çek, bırak, yık! Fizik tabanlı yıkım oyunu",
-            ["page.home.desc"] = "Block Boosters: topu fırlat, kuleleri gerçek fizikle yık. 7 dünya, 700 bölüm, boss bölümleri, 10 atıcı, güçlendiriciler, Kale düelloları ve haftalık turnuvalar. Android ve iOS için yakında.",
+            ["page.home.title"] = "Block Boosters — Çek, bırak, yık!",
+            ["page.home.desc"] = "Block Boosters: topu fırlat, blok kulelerini gerçek fizikle yık. Yüzlerce bölüm, birçok dünya, boss kaleleri, atıcılar, güçlendiriciler ve haftalık Kale turnuvaları. Android ve iOS için yakında.",
             ["page.legal.title"] = "Yasal metinler",
             ["page.legal.desc"] = "Block Boosters gizlilik politikası, kullanım koşulları, KVKK aydınlatma metni, hesap silme ve çerez bilgisi.",
-            ["page.privacy.title"] = "Gizlilik Politikası — Block Boosters",
+            ["page.privacy.title"] = "Gizlilik Politikası",
             ["page.privacy.desc"] = "Block Boosters oyununda hangi kişisel verilerin, neden ve ne kadar süre işlendiği; reklam, satın alma ve bildirim hizmetleri; haklarınız.",
-            ["page.terms.title"] = "Kullanım Koşulları (EULA) — Block Boosters",
+            ["page.terms.title"] = "Kullanım Koşulları (EULA)",
             ["page.terms.desc"] = "Block Boosters son kullanıcı lisans sözleşmesi ve kullanım koşulları: hesap, sanal para ve öğeler, satın almalar, davranış kuralları.",
-            ["page.kvkk.title"] = "KVKK Aydınlatma Metni — Block Boosters",
+            ["page.kvkk.title"] = "KVKK Aydınlatma Metni",
             ["page.kvkk.desc"] = "6698 sayılı KVKK kapsamında Block Boosters aydınlatma metni: veri sorumlusu, amaçlar, hukuki sebepler, aktarım ve başvuru hakları.",
-            ["page.delete-account.title"] = "Hesap ve veri silme — Block Boosters",
+            ["page.delete-account.title"] = "Hesap ve veri silme",
             ["page.delete-account.desc"] = "Block Boosters hesabınızı ve oyun verilerinizi nasıl sildirebilirsiniz; hangi veriler silinir, hangileri yasal süre boyunca saklanır.",
             ["page.cookies.title"] = "Çerez bilgisi",
-            ["page.cookies.desc"] = "boosterslabs.com çerez kullanmaz; analiz veya reklam izleyicisi yoktur. Ayrıntılar.",
-            ["page.products.title"] = "Ürünlerimiz",
-            ["page.products.desc"] = "Boosters Labs ürünleri: çok kiracılı kimlik ve yetki platformu Boosters Auth. Kurumsal güvenlik, on-prem ve çevrimdışı lisans.",
-            ["page.boosters-auth.title"] = "Boosters Auth — Kimlik ve Yetki Platformu",
-            ["page.boosters-auth.desc"] = "Boosters Auth: OIDC/OAuth2 kimlik sağlayıcı ve OpenFGA tabanlı yetki. Çok kiracılı, on-prem, çevrimdışı lisanslı. SSO, MFA, federasyon, LDAP.",
-            ["page.games.title"] = "Oyunlarımız",
-            ["page.games.desc"] = "Boosters Labs oyunları: Block Boosters.",
-            ["page.about.title"] = "Hakkımızda",
-            ["page.about.desc"] = "Boosters Labs; kimlik, yetki ve oyun teknolojileri geliştiren bir yazılım ekibi. Misyonumuz, vizyonumuz ve değerlerimiz.",
-            ["page.contact.title"] = "İletişim",
-            ["page.contact.desc"] = "Boosters Labs ile iletişime geçin. Sorularınız, iş birliği ve destek talepleriniz için buradayız.",
+            ["page.cookies.desc"] = "Bu site çerez kullanmaz; analiz veya reklam izleyicisi yoktur.",
             ["page.notfound.title"] = "Sayfa bulunamadı",
             ["page.notfound.desc"] = "Aradığınız sayfa bulunamadı.",
 
@@ -120,80 +109,48 @@ public static class SiteCatalog
             ["menu"] = "Menü",
             ["nav.main"] = "Ana menü",
             ["nav.mobile"] = "Mobil menü",
-            ["nav.home"] = "Anasayfa",
-            ["nav.play"] = "Nasıl oynanır",
+            ["nav.play"] = "Oynanış",
             ["nav.worlds"] = "Dünyalar",
-            ["nav.launchers"] = "Atıcılar",
-            ["nav.castle"] = "Kale & Turnuva",
-            ["nav.faq"] = "SSS",
-            ["nav.labs"] = "Boosters Labs",
-            ["nav.products"] = "Ürünlerimiz",
-            ["nav.games"] = "Oyunlarımız",
-            ["nav.about"] = "Hakkımızda",
-            ["nav.contact"] = "İletişim",
+            ["nav.castle"] = "Kale",
+            ["nav.faq"] = "Sorular",
             ["nav.lang"] = "Dil seçimi",
-            ["cta.contact"] = "Bize ulaşın",
             ["cta.soon"] = "Yakında",
-            ["cta.explore"] = "Keşfedin",
-            ["cta.details"] = "Detaylar",
-            ["cta.back.products"] = "Tüm ürünler",
-            ["cta.back.games"] = "Tüm oyunlar",
             ["store.google"] = "Google Play",
             ["store.apple"] = "App Store",
-            ["store.on"] = "Şuradan indir",
+            ["store.on"] = "İndir:",
             ["store.soon"] = "Yakında",
-            ["footer.tagline"] = "Block Boosters, Boosters Labs'in fizik tabanlı yıkım oyunudur.",
-            ["footer.game"] = "Block Boosters",
+            ["footer.tagline"] = "Çek, bırak, yık. Blokların düştüğü yer.",
+            ["footer.game"] = "Oyun",
             ["footer.legal"] = "Yasal",
-            ["footer.labs"] = "Boosters Labs",
+            ["footer.contact"] = "İletişim",
             ["footer.rights"] = "Tüm hakları saklıdır.",
-            ["footer.toTop"] = "Yukarı dön",
             ["footer.trademarks"] = "Google Play, Google LLC'nin; App Store, Apple Inc.'in ticari markasıdır.",
             ["legal.updated"] = "Son güncelleme",
             ["legal.toc"] = "Yasal metinler",
             ["legal.draft"] = "Taslak: işaretli alanlar yayından önce doldurulacak.",
-            ["notfound.title"] = "Sayfa bulunamadı",
+            ["notfound.title"] = "Bu blok yerinde yok",
             ["notfound.lead"] = "Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.",
-            ["notfound.home"] = "Anasayfaya dön",
-            ["month.1"] = "Ocak",
-            ["month.2"] = "Şubat",
-            ["month.3"] = "Mart",
-            ["month.4"] = "Nisan",
-            ["month.5"] = "Mayıs",
-            ["month.6"] = "Haziran",
-            ["month.7"] = "Temmuz",
-            ["month.8"] = "Ağustos",
-            ["month.9"] = "Eylül",
-            ["month.10"] = "Ekim",
-            ["month.11"] = "Kasım",
-            ["month.12"] = "Aralık",
+            ["notfound.home"] = "Ana sayfaya dön",
+            ["month.1"] = "Ocak", ["month.2"] = "Şubat", ["month.3"] = "Mart", ["month.4"] = "Nisan",
+            ["month.5"] = "Mayıs", ["month.6"] = "Haziran", ["month.7"] = "Temmuz", ["month.8"] = "Ağustos",
+            ["month.9"] = "Eylül", ["month.10"] = "Ekim", ["month.11"] = "Kasım", ["month.12"] = "Aralık",
         },
         ["en"] = new(StringComparer.Ordinal)
         {
-            ["page.home.title"] = "Block Boosters — Pull, release, smash! A physics demolition game",
-            ["page.home.desc"] = "Block Boosters: launch the ball and topple towers with real physics. 7 worlds, 700 levels, boss levels, 10 launchers, boosters, Castle duels and weekly tournaments. Coming soon to Android and iOS.",
+            ["page.home.title"] = "Block Boosters — Pull, release, smash!",
+            ["page.home.desc"] = "Block Boosters: launch the ball and topple block towers with real physics. Hundreds of levels, many worlds, boss castles, launchers, boosters and weekly Castle tournaments. Coming soon to Android and iOS.",
             ["page.legal.title"] = "Legal",
             ["page.legal.desc"] = "Block Boosters privacy policy, terms of use, privacy notice under Turkish law, account deletion and cookie information.",
-            ["page.privacy.title"] = "Privacy Policy — Block Boosters",
+            ["page.privacy.title"] = "Privacy Policy",
             ["page.privacy.desc"] = "Which personal data Block Boosters processes, why and for how long; advertising, purchase and notification services; your rights.",
-            ["page.terms.title"] = "Terms of Use (EULA) — Block Boosters",
+            ["page.terms.title"] = "Terms of Use (EULA)",
             ["page.terms.desc"] = "Block Boosters end-user licence agreement and terms of use: account, virtual currency and items, purchases, rules of conduct.",
-            ["page.kvkk.title"] = "Privacy notice under Turkish law (KVKK) — Block Boosters",
+            ["page.kvkk.title"] = "Privacy notice under Turkish law (KVKK)",
             ["page.kvkk.desc"] = "Short English summary of the Block Boosters notice under Turkish Personal Data Protection Law No. 6698 (KVKK).",
-            ["page.delete-account.title"] = "Account and data deletion — Block Boosters",
+            ["page.delete-account.title"] = "Account and data deletion",
             ["page.delete-account.desc"] = "How to have your Block Boosters account and game data deleted; what is deleted and what is kept for legally required periods.",
             ["page.cookies.title"] = "Cookie information",
-            ["page.cookies.desc"] = "boosterslabs.com does not use cookies and has no analytics or advertising trackers. Details.",
-            ["page.products.title"] = "Our Products",
-            ["page.products.desc"] = "Boosters Labs products: Boosters Auth, a multi-tenant identity and authorization platform. Enterprise security, on-prem and offline licensing.",
-            ["page.boosters-auth.title"] = "Boosters Auth — Identity & Authorization Platform",
-            ["page.boosters-auth.desc"] = "Boosters Auth: an OIDC/OAuth2 identity provider with OpenFGA authorization. Multi-tenant, on-prem, offline-licensed. SSO, MFA, federation, LDAP.",
-            ["page.games.title"] = "Our Games",
-            ["page.games.desc"] = "Boosters Labs games: Block Boosters.",
-            ["page.about.title"] = "About Us",
-            ["page.about.desc"] = "Boosters Labs is a software team building identity, authorization and game technology. Our mission, vision and values.",
-            ["page.contact.title"] = "Contact",
-            ["page.contact.desc"] = "Get in touch with Boosters Labs. We are here for your questions, partnerships and support requests.",
+            ["page.cookies.desc"] = "This site does not use cookies and has no analytics or advertising trackers.",
             ["page.notfound.title"] = "Page not found",
             ["page.notfound.desc"] = "The page you are looking for was not found.",
 
@@ -202,53 +159,31 @@ public static class SiteCatalog
             ["menu"] = "Menu",
             ["nav.main"] = "Main menu",
             ["nav.mobile"] = "Mobile menu",
-            ["nav.home"] = "Home",
-            ["nav.play"] = "How to play",
+            ["nav.play"] = "Gameplay",
             ["nav.worlds"] = "Worlds",
-            ["nav.launchers"] = "Launchers",
-            ["nav.castle"] = "Castle & Tournament",
-            ["nav.faq"] = "FAQ",
-            ["nav.labs"] = "Boosters Labs",
-            ["nav.products"] = "Products",
-            ["nav.games"] = "Games",
-            ["nav.about"] = "About",
-            ["nav.contact"] = "Contact",
+            ["nav.castle"] = "Castle",
+            ["nav.faq"] = "Questions",
             ["nav.lang"] = "Language",
-            ["cta.contact"] = "Get in touch",
             ["cta.soon"] = "Coming soon",
-            ["cta.explore"] = "Explore",
-            ["cta.details"] = "Details",
-            ["cta.back.products"] = "All products",
-            ["cta.back.games"] = "All games",
             ["store.google"] = "Google Play",
             ["store.apple"] = "App Store",
             ["store.on"] = "Get it on",
             ["store.soon"] = "Soon",
-            ["footer.tagline"] = "Block Boosters is a physics demolition game by Boosters Labs.",
-            ["footer.game"] = "Block Boosters",
+            ["footer.tagline"] = "Pull, release, smash. Where blocks come tumbling down.",
+            ["footer.game"] = "Game",
             ["footer.legal"] = "Legal",
-            ["footer.labs"] = "Boosters Labs",
+            ["footer.contact"] = "Contact",
             ["footer.rights"] = "All rights reserved.",
-            ["footer.toTop"] = "Back to top",
             ["footer.trademarks"] = "Google Play is a trademark of Google LLC. App Store is a trademark of Apple Inc.",
             ["legal.updated"] = "Last updated",
             ["legal.toc"] = "Legal documents",
             ["legal.draft"] = "Draft: highlighted fields will be filled in before publication.",
-            ["notfound.title"] = "Page not found",
+            ["notfound.title"] = "This block is missing",
             ["notfound.lead"] = "The page you are looking for may have moved or never existed.",
             ["notfound.home"] = "Back to home",
-            ["month.1"] = "January",
-            ["month.2"] = "February",
-            ["month.3"] = "March",
-            ["month.4"] = "April",
-            ["month.5"] = "May",
-            ["month.6"] = "June",
-            ["month.7"] = "July",
-            ["month.8"] = "August",
-            ["month.9"] = "September",
-            ["month.10"] = "October",
-            ["month.11"] = "November",
-            ["month.12"] = "December",
+            ["month.1"] = "January", ["month.2"] = "February", ["month.3"] = "March", ["month.4"] = "April",
+            ["month.5"] = "May", ["month.6"] = "June", ["month.7"] = "July", ["month.8"] = "August",
+            ["month.9"] = "September", ["month.10"] = "October", ["month.11"] = "November", ["month.12"] = "December",
         },
     };
 }
