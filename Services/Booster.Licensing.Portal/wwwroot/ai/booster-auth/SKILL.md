@@ -17,6 +17,7 @@ Replace `https://auth.company.com` with the customer's Booster Auth address; ask
 | Authorize / token | `/idp/authorize`, `/idp/token` |
 | JWKS | `/idp/.well-known/jwks.json` (RS256) |
 | Userinfo | `/idp/me` |
+| Delete own account | `DELETE /idp/me` with the user's access token (audience = issuer). 204 on success; requires the pool's registration policy `AllowSelfDeletion` (else `idp.account_deletion_disabled`). Sessions and refresh tokens are revoked. |
 | Logout | `/idp/logout` |
 | Flow | Authorization Code + PKCE. `code_challenge_method=S256` is REQUIRED; implicit flow is not supported. |
 | Scopes | `openid profile email offline_access` + custom scopes allowed for the application. A custom scope is in the token only if the user or one of their roles holds it; the user's and their roles' scopes are added even if not requested. |

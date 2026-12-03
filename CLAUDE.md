@@ -210,6 +210,7 @@ Public key portalin Genel sayfasinda gorunur; `LicensePublicKeys`'e eklenir.
   - Ad; e-posta / telefon degisikligi yeni adrese kodla (`email_change` e-posta sablonu, telefon `phone_verification` SMS); parola (diger oturumlar kapanir); oturum listesi + digerlerinden cikis; hesap silme.
   - Hassas islemler (e-posta / telefon / silme) parolasi olan kullanicida mevcut parolayi yeniden ister. LDAP kullanicisinda ad / e-posta / parola degistirilemez.
   - Hesap silme: havuz kayit politikasi `AllowSelfDeletion` (varsayilan kapali; yonetim havuzunda her zaman kapali). Kayit anonimlestirilip soft-delete; parola, kimlikler, izinler, roller, oturumlar ve FGA iliskileri silinir.
+  - Ayni silme token'la: `DELETE /idp/me` (`Features/Me/DeleteMeEndpoint`; mobil istemci, magaza kurali). Yalnizca token sahibi (sub; azp uygulamasinin havuzu = actor), `AllowSelfDeletion` sart, parola sorulmaz, 204.
 - **Davet:** `InvitationManager`.
   - Baglanti `/idp/ui/invite?token=`; 1 gun gecerli ve tek kullanimlik.
   - Yeniden gonderilen davet (`POST pools/users/invite`) eskisini gecersiz kilar.
