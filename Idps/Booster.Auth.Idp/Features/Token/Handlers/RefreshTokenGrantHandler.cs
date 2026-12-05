@@ -111,7 +111,8 @@ public sealed class RefreshTokenGrantHandler(
             ttlSeconds: accessTtl,
             principalType: principal.Type.ToString(),
             actor: stored.IsolationId.ToString(),
-            sessionId: session.Id);
+            sessionId: session.Id,
+            preferredUsername: OidcTokenService.PreferredUsername(principal.UserName, principal.Email));
 
         var newRefreshString = await RotateAsync(stored, session, refreshTtl, current, roles, ct);
 

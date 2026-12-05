@@ -112,7 +112,8 @@ public sealed class TokenExchangeGrantHandler(
             ttlSeconds: ttl,
             principalType: principalType,
             actor: actor.ToString(),
-            sessionId: Guid.TryParse(claims.FindFirst("sid")?.Value, out var sid) ? sid : null);
+            sessionId: Guid.TryParse(claims.FindFirst("sid")?.Value, out var sid) ? sid : null,
+            preferredUsername: isMachine ? null : OidcTokenService.PreferredUsername(principal.UserName, principal.Email));
 
         return new TokenResponse
         {

@@ -40,7 +40,7 @@ public class DiscoveryEndpoint(IdpOptions options) : EndpointWithoutRequest<Disc
             // Uygulamalar secret'siz (PKCE'li public client); servis hesaplari kendi alanlarini kullanir.
             TokenEndpointAuthMethodsSupported = ["none"],
             ClaimsSupported = ["sub", "aud", "azp", "iss", "iat", "exp", "nbf", "jti", "scope", "role", "sid", "actor",
-                "principal_type", "name", "email", "email_verified", "auth_time", "nonce"],
+                "principal_type", "name", "preferred_username", "email", "email_verified", "auth_time", "nonce"],
             CodeChallengeMethodsSupported = ["S256"]
         };
 

@@ -91,7 +91,8 @@ public sealed class AuthorizationCodeGrantHandler(
             ttlSeconds: accessTtl,
             principalType: principal.Type.ToString(),
             actor: authCode.IsolationId.ToString(),
-            sessionId: authCode.SessionId);
+            sessionId: authCode.SessionId,
+            preferredUsername: OidcTokenService.PreferredUsername(principal.UserName, principal.Email));
 
         // ID token yalnizca openid istendiyse; ad yalnizca profile, e-posta yalnizca email kapsamiyla (OIDC Core 5.4).
         // auth_time kullanicinin GERCEKTEN giris yaptigi an (oturumun acilisi), token'in uretildigi an degil.
