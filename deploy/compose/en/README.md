@@ -72,6 +72,16 @@ The license is verified offline; Booster Auth does not connect to a license serv
 For sign-up verification, invitation and password reset e-mails, fill in the `MAIL_*` fields in `.env` and run
 `docker compose up -d`. If left empty, no e-mail is sent.
 
+## SMS
+
+Phone sign-in code, MFA, phone verification and password reset SMS are sent with Netgsm.
+Fill in the `NETGSM_*` fields in `.env` and run `docker compose up -d`. If left empty, no SMS is sent.
+
+- User name: the Netgsm subscriber number.
+- Password: the password of a Netgsm sub-user of type "API User".
+- Sender name: the header registered at Netgsm, written with the same upper/lower case.
+- If the Netgsm account restricts API access by IP, add the server's outbound IP address to the allow list.
+
 ## Daily operations
 
 | Task | Command |

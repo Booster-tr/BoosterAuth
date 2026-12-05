@@ -69,6 +69,12 @@ docker compose up -d --remove-orphans</pre></div>
 <p>Fill in <code>MAIL_SENDER</code>, <code>MAIL_SMTP_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code> and
     <code>MAIL_ENABLE_SSL</code> in <code>.env</code>, then run <code>docker compose up -d</code>.</p>
 
+<h2 id="sms">SMS settings</h2>
+<p>Phone sign-in codes, SMS two-step verification, phone verification and password reset SMS are sent with Netgsm.
+    Fill in <code>NETGSM_USERNAME</code> (subscriber number), <code>NETGSM_PASSWORD</code> (password of a sub-user of type "API User")
+    and <code>NETGSM_SENDER</code> (sender name registered at Netgsm, same upper/lower case) in <code>.env</code>, then run <code>docker compose up -d</code>.
+    If they are empty, no SMS is sent.</p>
+
 <h2 id="problems">Common problems</h2>
 <h3>The browser shows a certificate warning</h3>
 <p>Expected if the locally generated CA has not been trusted. Add <code>pki/trust/ca.crt</code> as a trusted root certificate, or use your own

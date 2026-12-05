@@ -72,6 +72,16 @@ Lisans çevrimdışı doğrulanır; Booster Auth lisans sunucusuna bağlanmaz.
 Kayıt doğrulama, davet ve şifre sıfırlama e-postaları için `.env` dosyasındaki `MAIL_*` alanlarını doldurup
 `docker compose up -d` çalıştırın. Boş bırakılırsa e-posta gönderilmez.
 
+## SMS
+
+Telefonla giriş kodu, MFA, telefon doğrulama ve şifre sıfırlama SMS'leri Netgsm ile gönderilir.
+`.env` dosyasındaki `NETGSM_*` alanlarını doldurup `docker compose up -d` çalıştırın. Boş bırakılırsa SMS gönderilmez.
+
+- Kullanıcı adı: Netgsm abone numarası.
+- Şifre: Netgsm'de "API Kullanıcısı" türünde açılan alt kullanıcının şifresi.
+- Gönderici adı: Netgsm'de kayıtlı başlık, büyük/küçük harf dahil aynı yazılır.
+- Netgsm hesabında API için IP kısıtı varsa sunucunun çıkış IP adresini izinli listeye ekleyin.
+
 ## Günlük işlemler
 
 | İşlem | Komut |

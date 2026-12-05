@@ -69,6 +69,12 @@ docker compose up -d --remove-orphans</pre></div>
 <p><code>.env</code> içindeki <code>MAIL_SENDER</code>, <code>MAIL_SMTP_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>,
     <code>MAIL_PASSWORD</code> ve <code>MAIL_ENABLE_SSL</code> alanlarını doldurup <code>docker compose up -d</code> çalıştırın.</p>
 
+<h2 id="sms">SMS ayarları</h2>
+<p>Telefonla giriş kodu, SMS ile iki adımlı doğrulama, telefon doğrulama ve şifre sıfırlama SMS'leri Netgsm ile gönderilir.
+    <code>.env</code> içindeki <code>NETGSM_USERNAME</code> (abone numarası), <code>NETGSM_PASSWORD</code> ("API Kullanıcısı" türündeki alt kullanıcının şifresi)
+    ve <code>NETGSM_SENDER</code> (Netgsm'de kayıtlı gönderici adı, büyük/küçük harf dahil) alanlarını doldurup <code>docker compose up -d</code> çalıştırın.
+    Alanlar boşsa SMS gönderilmez.</p>
+
 <h2 id="sorunlar">Sık karşılaşılan sorunlar</h2>
 <h3>Tarayıcı sertifika uyarısı veriyor</h3>
 <p>Yerel CA ile üretilen sertifika tarayıcıya tanıtılmadıysa beklenen bir durumdur. <code>pki/trust/ca.crt</code> dosyasını güvenilir kök

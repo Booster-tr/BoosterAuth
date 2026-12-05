@@ -20,6 +20,9 @@
     <Project Path="Common/ExceptionManagers/Booster.ExceptionManager.LocalDict/Booster.ExceptionManager.LocalDict.csproj" />
     <Project Path="Common/ExceptionManagers/Booster.ExceptionManager.WithCacheProvider/Booster.ExceptionManager.WithCacheProvider.csproj" />
   </Folder>
+  <Folder Name="/Common/Integrations/">
+    <Project Path="Common/Integrations/Booster.Integrations.Netgsm/Booster.Integrations.Netgsm.csproj" />
+  </Folder>
   <Folder Name="/Common/Licensing/">
     <Project Path="Common/Licensing/Booster.Licensing.Signing/Booster.Licensing.Signing.csproj" />
     <Project Path="Common/Licensing/Booster.Licensing/Booster.Licensing.csproj" />

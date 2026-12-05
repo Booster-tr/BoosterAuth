@@ -5,6 +5,7 @@ using Booster.Auth.Common.Internal.Extensions;
 using Booster.Common.Extensions.ServiceExtensions;
 using Booster.ExceptionManager.Abstraction.Extensions;
 using Booster.ExceptionManager.WithCacheProvider.Extensions;
+using Booster.Integrations.Netgsm;
 using Booster.NotificationService.Features._base;
 using Booster.NotificationService.Infrastructures.Senders;
 using Booster.NotificationService.Infrastructures.Senders._base;
@@ -41,8 +42,10 @@ public static class ServiceExtensions
     public static IServiceCollection AddNotificationSenders(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSettings<MailSettings>(configuration);
-        services.AddSettings<SmsSettings>(configuration);
         services.AddSettings<PushSettings>(configuration);
+
+        // SMS saglayicisi Netgsm (ayarlar: NetgsmSettings).
+        services.AddNetgsm(configuration);
 
         // Üçü de aynı arayüzle kaydedilir; consumer kanala göre olanı seçer.
         services.AddScoped<INotificationSender, SmtpEmailSender>();
