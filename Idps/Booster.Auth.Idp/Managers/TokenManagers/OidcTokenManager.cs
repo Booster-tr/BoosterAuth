@@ -19,7 +19,8 @@ public sealed class OidcTokenService(OidcKeyService keyService, IdpOptions optio
         int ttlSeconds,
         string principalType,
         string actor,
-        Guid? sessionId = null)
+        Guid? sessionId = null,
+        string? preferredUsername = null)
     {
         var now = DateTime.UtcNow;
         var expires = now.AddSeconds(ttlSeconds);
@@ -41,8 +42,23 @@ public sealed class OidcTokenService(OidcKeyService keyService, IdpOptions optio
         if (sessionId.HasValue)
             claims.Add(new Claim("sid", sessionId.Value.ToString()));
 
+        // OIDC standart alani: urunler (or. oyun gorunen adi) kullanici adini ayrica sormadan okur. Servis hesabinda yok.
+        if (!string.IsNullOrWhiteSpace(preferredUsername))
+            claims.Add(new Claim("preferred_username", preferredUsername));
+
         var token = WriteToken(audience, claims, now, expires);
         return (token, (int)(expires - now).TotalSeconds);
+    }
+
+    /// <summary>
+    /// preferred_username: kullanici adi; yoksa e-postanin @ isaretinden onceki kismi; ikisi de yoksa null (alan yazilmaz).
+    /// </summary>
+    public static string? PreferredUsername(string? userName, string? email)
+    {
+        if (!string.IsNullOrWhiteSpace(userName))
+            return userName.Trim();
+        var at = email?.IndexOf('@') ?? -1;
+        return at > 0 ? email![..at].Trim() : null;
     }
 
     public string CreateIdToken(
