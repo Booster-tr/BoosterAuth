@@ -43,7 +43,8 @@ public sealed class AccountService(
     LdapLoginService ldapLogin,
     AuthorizationService.AuthorizationServiceClient authorizationClient,
     ILogger<AccountService> logger,
-    AuditLog audit)
+    AuditLog audit,
+    FederationRevoker federationRevoker)
 {
     private static readonly TimeSpan CodeTtl = TimeSpan.FromMinutes(15);
     private const int MaxCodeAttempts = 5;
@@ -364,8 +365,12 @@ public sealed class AccountService(
 
     public async Task DeletePrincipalAsync(Guid principalId, Guid poolId, CancellationToken ct)
     {
+        List<FederationRevoker.Pending> revocations;
         using (requestContextAccessor.BeginSystemContext(poolId))
         {
+            // Dis saglayici iptal token'lari (Apple) kimlik kayitlari silinmeden once okunur; iptal silme kaydedilince yapilir.
+            revocations = await federationRevoker.CollectAsync(principalId, ct);
+
             await using var tx = await db.Database.BeginTransactionAsync(ct);
 
             await RevokeSessionsAsync(principalId, exceptSessionId: null, ct);
@@ -396,6 +401,8 @@ public sealed class AccountService(
         audit.Success("account.deleted", new AuditEntry(PrincipalId: principalId, PoolId: poolId));
         await cacheService.RemoveByTagAsync(LocalPrincipalStore.Tag(principalId), ct);
         await DeleteRelationsAsync(principalId, poolId, ct);
+        if (revocations.Count > 0)
+            await federationRevoker.RevokeAsync(revocations, poolId, principalId, ct);
 
         // Kisisel veri tutan diger servisler (Notification: gonderilen e-posta / SMS kayitlari) temizlesin. Yanit beklenmez;
         // Notification kapaliysa kayitlar kalir ve 30 gunluk saklama suresi sonunda silinir (NotificationRetentionService).

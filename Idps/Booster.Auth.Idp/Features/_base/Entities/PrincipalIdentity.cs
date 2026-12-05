@@ -17,6 +17,15 @@ public class PrincipalIdentity : Entity
     public string ExternalSubject { get; set; } = default!;
 
     public DateTimeOffset? LastLoginAt { get; set; }
+
+    /// <summary>Saglayici anahtari (panel "key"); hesap silinince iptal icin saglayici ayari bununla bulunur.</summary>
+    public string? ProviderKey { get; set; }
+
+    /// <summary>
+    /// Saglayicidaki yetkiyi iptal token'i (Apple refresh_token), ISecretProtector ile SIFRELI. Hesap silinince
+    /// saglayiciya iptal istegi gider (Apple kurali 5.1.1(v)); kayit da silinir.
+    /// </summary>
+    public string? RevocationTokenProtected { get; set; }
 }
 
 public class PrincipalIdentityConfiguration : IEntityTypeConfiguration<PrincipalIdentity>
@@ -35,6 +44,8 @@ public class PrincipalIdentityConfiguration : IEntityTypeConfiguration<Principal
         builder.Property(x => x.IsolationId).IsRequired();
         builder.Property(x => x.ExternalSubject).HasMaxLength(500).IsRequired();
         builder.Property(x => x.LastLoginAt);
+        builder.Property(x => x.ProviderKey).HasMaxLength(100);
+        builder.Property(x => x.RevocationTokenProtected).HasMaxLength(4000);
 
         builder.HasIndex(x => new { x.IsolationId, x.IdentityProviderId, x.ExternalSubject })
                .IsUnique().HasFilter("\"DeletedTime\" IS NULL");

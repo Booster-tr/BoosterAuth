@@ -160,9 +160,13 @@ public abstract class OidcFederationProviderBase(IHttpClientFactory httpClientFa
             Subject = subject,
             Email = email,
             EmailVerified = emailVerified,
-            DisplayName = name
+            DisplayName = name,
+            RevocationToken = ReadRevocationToken(token.Value)
         });
     }
+
+    /// <summary>Token yanitindan iptal icin saklanacak token (varsayilan: yok). Bkz. <see cref="ExternalIdentity.RevocationToken"/>.</summary>
+    protected virtual string? ReadRevocationToken(System.Text.Json.JsonElement tokenResponse) => null;
 
     private async Task<OpenIdConnectConfiguration> GetConfigurationAsync(string issuerUrl, CancellationToken ct)
     {
