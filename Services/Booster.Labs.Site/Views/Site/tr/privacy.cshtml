@@ -19,7 +19,7 @@
     <li><span>Veri sorumlusu</span><b>@LegalHtml.Value(L.ControllerName)</b></li>
     <li><span>Adres</span><b>@LegalHtml.Value(L.Address)</b></li>
     <li><span>E-posta</span><b>@LegalHtml.Email(L.Email)</b></li>
-    <li><span>KEP</span><b>@LegalHtml.Value(L.Kep)</b></li>
+    @if (!LegalInfo.IsPlaceholder(L.Kep)) { <li><span>KEP</span><b>@LegalHtml.Value(L.Kep)</b></li> }
 </ul>
 
 <h2 id="veriler">2. Hangi verileri işliyoruz?</h2>

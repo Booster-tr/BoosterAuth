@@ -17,7 +17,7 @@
     <li><span>Controller</span><b>@LegalHtml.Value(L.ControllerName)</b></li>
     <li><span>Address</span><b>@LegalHtml.Value(L.Address)</b></li>
     <li><span>Email</span><b>@LegalHtml.Email(L.Email)</b></li>
-    <li><span>Registered email (KEP)</span><b>@LegalHtml.Value(L.Kep)</b></li>
+    @if (!LegalInfo.IsPlaceholder(L.Kep)) { <li><span>Registered email (KEP)</span><b>@LegalHtml.Value(L.Kep)</b></li> }
 </ul>
 
 <h2 id="data">2. What data do we process?</h2>

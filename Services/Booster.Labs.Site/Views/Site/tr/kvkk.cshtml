@@ -16,7 +16,7 @@
     <li><span>Veri sorumlusu</span><b>@LegalHtml.Value(L.ControllerName)</b> (bireysel geliştirici, gerçek kişi)</li>
     <li><span>Adres</span><b>@LegalHtml.Value(L.Address)</b></li>
     <li><span>E-posta</span><b>@LegalHtml.Email(L.Email)</b></li>
-    <li><span>KEP</span><b>@LegalHtml.Value(L.Kep)</b></li>
+    @if (!LegalInfo.IsPlaceholder(L.Kep)) { <li><span>KEP</span><b>@LegalHtml.Value(L.Kep)</b></li> }
 </ul>
 
 <h2>2. İşlenen kişisel veri kategorileri</h2>
@@ -97,7 +97,8 @@
 <h2>8. Başvuru yöntemi</h2>
 <p>
     Başvurularınızı, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak; Türkçe ve yazılı olarak
-    @LegalHtml.Value(L.Address) adresine, KEP ile @LegalHtml.Value(L.Kep) adresine ya da oyun hesabınızda kayıtlı e-posta
+    @if (!LegalInfo.IsPlaceholder(L.Kep)) { <text>@LegalHtml.Value(L.Address) adresine, KEP ile @LegalHtml.Value(L.Kep) adresine</text> } else { <text>@LegalHtml.Value(L.Address) adresine</text> }
+    ya da oyun hesabınızda kayıtlı e-posta
     adresinizden @LegalHtml.Email(L.Email) adresine iletebilirsiniz. Başvuruda ad soyad, (Türk vatandaşıysanız) T.C. kimlik numarası,
     tebligat adresi, varsa e-posta adresi ve talebinizin konusu bulunmalıdır. Başvurunuz en geç 30 gün içinde ücretsiz sonuçlandırılır;
     işlemin ayrıca bir maliyet gerektirmesi hâlinde Kurul'ca belirlenen tarife uygulanabilir. Başvurunuzun reddedilmesi, cevabın
