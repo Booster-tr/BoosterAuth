@@ -250,8 +250,7 @@ services:
       MailSettings__Password: ${MAIL_PASSWORD:-}
       MailSettings__EnableSsl: ${MAIL_ENABLE_SSL:-true}
       # SMS (Netgsm: phone sign-in code, MFA, phone verification, password reset). Leave empty to send no SMS.
-      NetgsmSettings__UserName: ${NETGSM_USERNAME:-}
-      NetgsmSettings__Password: ${NETGSM_PASSWORD:-}
+      NetgsmSettings__ApiKey: ${NETGSM_API_KEY:-}
       NetgsmSettings__Sender: ${NETGSM_SENDER:-}
 
   # The ONLY published backend entry point; TLS terminates here.

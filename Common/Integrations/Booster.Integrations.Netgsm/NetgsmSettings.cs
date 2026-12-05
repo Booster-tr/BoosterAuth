@@ -1,7 +1,7 @@
 namespace Booster.Integrations.Netgsm;
 
 /// <summary>
-/// Netgsm SMS API v3 ayarlari (bolum: <c>NetgsmSettings</c>). Kullanici adi, sifre ve gonderici adi bossa
+/// Netgsm SMS API v3 ayarlari (bolum: <c>NetgsmSettings</c>). API anahtari ve gonderici adi bossa
 /// istemci istek atmaz; <see cref="IsConfigured"/> false doner.
 /// </summary>
 public sealed class NetgsmSettings
@@ -11,11 +11,11 @@ public sealed class NetgsmSettings
     /// <summary>Canli: <c>https://ext-api.netgsm.com.tr</c>; sandbox: <c>https://ext-sandbox.netgsm.com.tr</c>. Token ve SMS adresi buradan turer.</summary>
     public string BaseUrl { get; set; } = "https://ext-api.netgsm.com.tr";
 
-    /// <summary>Abone numarasi (or. 850XXXXXXX).</summary>
-    public string UserName { get; set; } = string.Empty;
-
-    /// <summary>"API Kullanicisi" turundeki alt kullanicinin sifresi.</summary>
-    public string Password { get; set; } = string.Empty;
+    /// <summary>
+    /// API alt kullanicisinin API anahtari (UUID). Ana hesap portalda alir: Abonelik Islemleri -> Alt Kullanici
+    /// Hesaplari -> API Anahtari. Alt kullanicinin sifresi degisirse ya da anahtar iptal edilirse gecersiz olur.
+    /// </summary>
+    public string ApiKey { get; set; } = string.Empty;
 
     /// <summary>Netgsm'de kayitli gonderici adi; Netgsm buyuk/kucuk harf dahil birebir karsilastirir.</summary>
     public string Sender { get; set; } = string.Empty;
@@ -32,10 +32,9 @@ public sealed class NetgsmSettings
     public int TimeoutSeconds { get; set; } = 10;
 
     public bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(UserName)
-        && !string.IsNullOrWhiteSpace(Password)
+        !string.IsNullOrWhiteSpace(ApiKey)
         && !string.IsNullOrWhiteSpace(Sender)
-        // Kimlik bilgisi govdede gider: yalnizca https (Netgsm de http'yi reddeder).
+        // API anahtari govdede gider: yalnizca https (Netgsm de http'yi reddeder).
         && Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri)
         && uri.Scheme == Uri.UriSchemeHttps;
 }

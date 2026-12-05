@@ -7,17 +7,21 @@ using Microsoft.Extensions.Options;
 namespace Booster.Integrations.Netgsm;
 
 /// <summary>
-/// Netgsm Authorization API token'ini (<c>POST /auth/v3/token</c>, scope <c>sms</c>) bellekte tutar.
+/// Netgsm access token'ini bellekte tutar. Token, portaldan alinan API anahtariyla
+/// <c>POST /auth/v3/token/refresh</c> ucundan alinir (govde: <c>refresh_token</c> = API anahtari).
 /// <para>
-/// Neden: Netgsm token istegini IP basina dakikada 30, hatali girisi kullanici adi + IP basina dakikada 5 ile sinirlar;
-/// her SMS'te giris yapmak bu sinirlari doldururdu. Token suresi dolmadan yenilenir.
+/// Neden onbellek: Netgsm token istegini IP basina dakikada 60 ile sinirlar ve her yeni token bir oncekini
+/// gecersiz kilar; her SMS'te token almak hem siniri doldurur hem de yoldaki gonderimleri 401'e dusururdu.
+/// Token suresi dolmadan yenilenir.
 /// </para>
 /// <para>
 /// Ayni anda TEK token istegi gider ve bekleyen tum gonderimler onun sonucunu paylasir. Sirayla kendi isteklerini
 /// atsalardi Netgsm yanit vermezken her biri bir zaman asimi daha bekler, cagiranin suresi dolardi.
 /// </para>
 /// <para>
-/// Refresh ucu kullanilmaz: yeniden giris ayni sonucu verir ve refresh token saklamak gerekmez.
+/// Yanittaki <c>refresh_token</c> API anahtarinin aynisidir (sandbox'ta dogrulandi); bu yuzden her istekte ayardaki
+/// anahtar gonderilir, yanittaki saklanmaz. Ayni anahtari birden cok kopya (replica) kullanirsa her biri digerinin
+/// token'ini gecersiz kilar: gonderim 401 alir ve bir kez yeni token'la tekrarlanir. Notification tek kopya calisir.
 /// </para>
 /// </summary>
 internal sealed class NetgsmTokenProvider(
@@ -26,8 +30,8 @@ internal sealed class NetgsmTokenProvider(
     TimeProvider timeProvider,
     ILogger<NetgsmTokenProvider> logger)
 {
-    // Netgsm 4xx'te (yanlis sifre, IP izni yok, hesap kapali) ayni istegi tekrarlamak sonucu degistirmez ama
-    // hatali giris sinirini doldurur; bu surede yeni token istenmez, gonderim dogrudan hata doner.
+    // Netgsm 4xx'te (gecersiz anahtar, IP izni yok, hesap kapali) ayni istegi tekrarlamak sonucu degistirmez ama
+    // istek sinirini doldurur; bu surede yeni token istenmez, gonderim dogrudan hata doner.
     private static readonly TimeSpan FailureCooldown = TimeSpan.FromSeconds(60);
 
     // Token suresi dolmadan bu kadar once yenilenir (saat farki ve uzun suren istek payi).
@@ -105,8 +109,7 @@ internal sealed class NetgsmTokenProvider(
         HttpResponseMessage response;
         try
         {
-            response = await client.PostAsJsonAsync(
-                "auth/v3/token", new TokenRequest(settings.UserName, settings.Password, "sms"));
+            response = await client.PostAsJsonAsync("auth/v3/token/refresh", new TokenRequest(settings.ApiKey));
         }
         catch (TaskCanceledException)
         {
@@ -144,7 +147,7 @@ internal sealed class NetgsmTokenProvider(
             var status = (int)response.StatusCode;
             var error = NetgsmSendResult.Failure("token_failed", problem?.Code ?? $"http_{status}", problem?.RequestId);
 
-            // Kod, durum ve requestId loglanir; kullanici adi ve sifre loglanmaz.
+            // Kod, durum ve requestId loglanir; API anahtari loglanmaz.
             logger.LogWarning("Netgsm token alinamadi. Durum: {Status}, kod: {Code}, requestId: {RequestId}",
                 status, problem?.Code, problem?.RequestId);
 

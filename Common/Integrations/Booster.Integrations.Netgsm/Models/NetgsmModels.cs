@@ -2,12 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace Booster.Integrations.Netgsm.Models;
 
-// --- Authorization API (POST /auth/v3/token) -------------------------------------------
+// --- Authorization API (POST /auth/v3/token/refresh) -----------------------------------
 
+/// <summary>Netgsm alanin adini <c>refresh_token</c> koyar; degeri portaldan alinan API anahtaridir.</summary>
 internal sealed record TokenRequest(
-    [property: JsonPropertyName("username")] string Username,
-    [property: JsonPropertyName("password")] string Password,
-    [property: JsonPropertyName("scope")] string Scope);
+    [property: JsonPropertyName("refresh_token")] string ApiKey);
 
 internal sealed class TokenResponse
 {

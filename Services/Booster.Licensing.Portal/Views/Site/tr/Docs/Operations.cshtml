@@ -71,7 +71,7 @@ docker compose up -d --remove-orphans</pre></div>
 
 <h2 id="sms">SMS ayarları</h2>
 <p>Telefonla giriş kodu, SMS ile iki adımlı doğrulama, telefon doğrulama ve şifre sıfırlama SMS'leri Netgsm ile gönderilir.
-    <code>.env</code> içindeki <code>NETGSM_USERNAME</code> (abone numarası), <code>NETGSM_PASSWORD</code> ("API Kullanıcısı" türündeki alt kullanıcının şifresi)
+    <code>.env</code> içindeki <code>NETGSM_API_KEY</code> (Netgsm portalında API alt kullanıcısının API anahtarı)
     ve <code>NETGSM_SENDER</code> (Netgsm'de kayıtlı gönderici adı, büyük/küçük harf dahil) alanlarını doldurup <code>docker compose up -d</code> çalıştırın.
     Alanlar boşsa SMS gönderilmez.</p>
 

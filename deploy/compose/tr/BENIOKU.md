@@ -77,8 +77,7 @@ Kayıt doğrulama, davet ve şifre sıfırlama e-postaları için `.env` dosyas�
 Telefonla giriş kodu, MFA, telefon doğrulama ve şifre sıfırlama SMS'leri Netgsm ile gönderilir.
 `.env` dosyasındaki `NETGSM_*` alanlarını doldurup `docker compose up -d` çalıştırın. Boş bırakılırsa SMS gönderilmez.
 
-- Kullanıcı adı: Netgsm abone numarası.
-- Şifre: Netgsm'de "API Kullanıcısı" türünde açılan alt kullanıcının şifresi.
+- API anahtarı: Netgsm portalında ana hesapla alınır. **Abonelik İşlemleri > Alt Kullanıcı Hesapları** ekranında API alt kullanıcısının satırındaki **API Anahtarı** butonuna tıklayın. Alt kullanıcının şifresi değişirse anahtar geçersiz olur.
 - Gönderici adı: Netgsm'de kayıtlı başlık, büyük/küçük harf dahil aynı yazılır.
 - Netgsm hesabında API için IP kısıtı varsa sunucunun çıkış IP adresini izinli listeye ekleyin.
 
