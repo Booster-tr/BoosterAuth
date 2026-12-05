@@ -249,6 +249,9 @@ services:
       MailSettings__UserName: ${MAIL_USERNAME:-}
       MailSettings__Password: ${MAIL_PASSWORD:-}
       MailSettings__EnableSsl: ${MAIL_ENABLE_SSL:-true}
+      # SMS (Netgsm: telefonla giris kodu, MFA, telefon dogrulama, sifre sifirlama). Bos birakilirsa SMS gonderilmez.
+      NetgsmSettings__ApiKey: ${NETGSM_API_KEY:-}
+      NetgsmSettings__Sender: ${NETGSM_SENDER:-}
 
   # Disariya acilan TEK backend kapisi; TLS burada sonlanir.
   booster-gateway:

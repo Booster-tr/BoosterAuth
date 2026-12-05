@@ -11,14 +11,6 @@ public class MailSettings
     public bool EnableSsl { get; set; } = true;
 }
 
-public class SmsSettings
-{
-    public string Endpoint { get; set; } = default!;
-    public string UserName { get; set; } = default!;
-    public string Password { get; set; } = default!;
-    public string Originator { get; set; } = default!;
-}
-
 public class PushSettings
 {
     /// <summary>Firebase service account JSON dosyasının yolu.</summary>
