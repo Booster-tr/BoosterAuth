@@ -16,7 +16,7 @@
     <li><span>Controller</span><b>@LegalHtml.Value(L.ControllerName)</b> (an individual developer)</li>
     <li><span>Address</span><b>@LegalHtml.Value(L.Address)</b></li>
     <li><span>Email</span><b>@LegalHtml.Email(L.Email)</b></li>
-    <li><span>Registered email (KEP)</span><b>@LegalHtml.Value(L.Kep)</b></li>
+    @if (!LegalInfo.IsPlaceholder(L.Kep)) { <li><span>Registered email (KEP)</span><b>@LegalHtml.Value(L.Kep)</b></li> }
 </ul>
 
 <h2>2. Data, purposes and legal bases</h2>
@@ -52,7 +52,8 @@
 <p>
     You may ask whether your data is processed, request information, learn the purpose and recipients, request correction, deletion or
     destruction and notification of these to recipients, object to adverse results of solely automated analysis, and claim compensation
-    for unlawful processing. Send your request in writing to @LegalHtml.Value(L.Address), via KEP to @LegalHtml.Value(L.Kep), or from the email
+    for unlawful processing. Send your request in writing to @if (!LegalInfo.IsPlaceholder(L.Kep)) { <text>@LegalHtml.Value(L.Address), via KEP to @LegalHtml.Value(L.Kep),</text> } else { <text>@LegalHtml.Value(L.Address),</text> }
+    or from the email
     registered to your game account to @LegalHtml.Email(L.Email). We respond within 30 days free of charge. You may complain to the
     Turkish Personal Data Protection Board (KVKK).
 </p>
