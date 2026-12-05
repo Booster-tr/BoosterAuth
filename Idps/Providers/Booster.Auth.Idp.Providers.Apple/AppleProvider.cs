@@ -64,12 +64,32 @@ public sealed class AppleProvider(IHttpClientFactory httpClientFactory)
     protected override void ExtendAuthorizationParameters(
         Dictionary<string, string?> parameters, FederationContext context, ProviderConfig config)
     {
+        var scopes = AppleScopes(Scopes(config));
+        parameters["scope"] = scopes;
 
-        if (Scopes(config).Contains("name", StringComparison.Ordinal)
-            || Scopes(config).Contains("email", StringComparison.Ordinal))
+        if (scopes.Contains("name", StringComparison.Ordinal)
+            || scopes.Contains("email", StringComparison.Ordinal))
         {
             parameters["response_mode"] = "form_post";
         }
+    }
+
+    /// <summary>
+    /// Apple yalnizca "openid", "name", "email" kapsamlarini tanir; baska kapsam (or. OIDC aliskanligiyla panele yazilan
+    /// "profile") istegi invalid_request ile reddettirir. "profile" Apple'in "name" kapsamina cevrilir, digerleri atilir.
+    /// </summary>
+    internal static string AppleScopes(string configured)
+    {
+        var result = new List<string>();
+        foreach (var raw in configured.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var scope = raw == "profile" ? "name" : raw;
+            if (scope is "openid" or "name" or "email" && !result.Contains(scope))
+                result.Add(scope);
+        }
+        if (!result.Contains("openid"))
+            result.Insert(0, "openid");
+        return string.Join(' ', result);
     }
 
     /// <summary>
