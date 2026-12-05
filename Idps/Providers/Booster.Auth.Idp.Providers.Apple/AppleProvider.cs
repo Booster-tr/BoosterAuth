@@ -21,6 +21,46 @@ public sealed class AppleProvider(IHttpClientFactory httpClientFactory)
 
     private static readonly TimeSpan SecretLifetime = TimeSpan.FromMinutes(5);
 
+    private const string RevokeEndpoint = "https://appleid.apple.com/auth/revoke";
+
+    /// <summary>Apple her kod degisiminde refresh_token verir; hesap silinince iptal icin saklanir (kural 5.1.1(v)).</summary>
+    protected override string? ReadRevocationToken(JsonElement tokenResponse)
+        => tokenResponse.TryGetProperty("refresh_token", out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    /// <summary>
+    /// Kullanici hesabini silince Apple'daki yetkiyi kaldirir ("Apple ile giris yapan uygulamalar" listesinden duser).
+    /// https://developer.apple.com/documentation/sign_in_with_apple/revoke_tokens
+    /// </summary>
+    public override async Task<bool> RevokeAsync(string revocationToken, ProviderConfig config, CancellationToken ct)
+    {
+        var clientId = Setting(config, FederationSettings.ClientId);
+        var secret = await ResolveClientSecretAsync(config, ct);
+        if (clientId is null || secret is null)
+            return false;
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, RevokeEndpoint)
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["client_secret"] = secret,
+                ["token"] = revocationToken,
+                ["token_type_hint"] = "refresh_token"
+            })
+        };
+
+        try
+        {
+            using var client = CreateClient();
+            using var response = await client.SendAsync(request, ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
+    }
+
     protected override void ExtendAuthorizationParameters(
         Dictionary<string, string?> parameters, FederationContext context, ProviderConfig config)
     {

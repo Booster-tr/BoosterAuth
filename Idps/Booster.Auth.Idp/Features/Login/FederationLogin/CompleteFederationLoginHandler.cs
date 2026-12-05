@@ -35,7 +35,8 @@ public sealed class CompleteFederationLoginHandler(
     ISessionStore sessionStore,
     AuthorizationService.AuthorizationServiceClient authorizationClient,
     IRequestContextAccessor requestContextAccessor,
-    Booster.Auth.Idp.Managers.UserManagers.EndUserFactory endUserFactory)
+    Booster.Auth.Idp.Managers.UserManagers.EndUserFactory endUserFactory,
+    Booster.Hashing.TwoWays.Aes.ISecretProtector secretProtector)
     : ICommandHandler<CompleteFederationLoginCommand, CompleteFederationLoginResult>
 {
     public async Task<CompleteFederationLoginResult> ExecuteAsync(
@@ -89,7 +90,7 @@ public sealed class CompleteFederationLoginHandler(
                 ct);
 
         if (existing is not null)
-            return await SignInExistingAsync(existing, state, client, cmd, ct);
+            return await SignInExistingAsync(existing, external, state, client, cmd, ct);
 
         var email = external.Email?.Trim().ToLowerInvariant();
 
@@ -121,6 +122,7 @@ public sealed class CompleteFederationLoginHandler(
 
     private async Task<CompleteFederationLoginResult> SignInExistingAsync(
         PrincipalIdentity identity,
+        ExternalIdentity external,
         FederationStateData state,
         ClientData client,
         CompleteFederationLoginCommand cmd,
@@ -133,6 +135,7 @@ public sealed class CompleteFederationLoginHandler(
             throw new AuthorizeException(IdpMessageKeys.FederationAccountInactive, state.InteractionKey);
 
         identity.LastLoginAt = DateTimeOffset.UtcNow;
+        StoreRevocationToken(identity, external, state);
         identityRepository.Update(identity);
         await identityRepository.SaveChangesAsync(ct);
 
@@ -174,6 +177,7 @@ public sealed class CompleteFederationLoginHandler(
             LastLoginAt = DateTimeOffset.UtcNow,
             CreatedTime = DateTimeOffset.UtcNow
         };
+        StoreRevocationToken(identity, external, state);
 
         await principalRepository.AddAsync(principal, ct);
         await identityRepository.AddAsync(identity, ct);
@@ -249,6 +253,17 @@ public sealed class CompleteFederationLoginHandler(
                 CreatedTime = DateTimeOffset.UtcNow
             }, ct);
         }
+    }
+
+    /// <summary>
+    /// Saglayici iptal token'i verdiyse (Apple) sifreli saklanir; hesap silinince saglayicidaki yetki bununla iptal edilir.
+    /// Her giriste yenisi yazilir (Apple her kod degisiminde yeni refresh_token verir; eskisi gecerli kalsa da en yenisi yeter).
+    /// </summary>
+    private void StoreRevocationToken(PrincipalIdentity identity, ExternalIdentity external, FederationStateData state)
+    {
+        identity.ProviderKey = state.ProviderKey;
+        if (!string.IsNullOrEmpty(external.RevocationToken))
+            identity.RevocationTokenProtected = secretProtector.Protect(external.RevocationToken);
     }
 
     private static string MapFailure(string? reason) => reason switch

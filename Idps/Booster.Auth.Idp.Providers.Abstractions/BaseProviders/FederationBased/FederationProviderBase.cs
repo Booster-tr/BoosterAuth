@@ -20,6 +20,8 @@ public abstract class FederationProviderBase(IHttpClientFactory httpClientFactor
     public abstract Task<FederationResult> HandleCallbackAsync(
         FederationCallback callback, ProviderConfig config, CancellationToken ct);
 
+    public virtual Task<bool> RevokeAsync(string revocationToken, ProviderConfig config, CancellationToken ct)
+        => Task.FromResult(true);
 
     protected abstract string DefaultScopes { get; }
 

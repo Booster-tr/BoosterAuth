@@ -233,7 +233,7 @@ Public key portalin Genel sayfasinda gorunur; `LicensePublicKeys`'e eklenir.
   - Kullanici rol/kapsam: `GET .../access`, `POST .../access/grant|revoke` (havuz tanimlariyla dogrulanir). Iliskiler: `POST apis/relations`, `/delete`, `/check` (AuthZ gRPC, havuzun kendi store'u).
   - Panel scope'u tasimadigi icin `LicenseGuard` bu uclari kisitlamaz.
 - **`hidden_providers`** (`/authorize`): giris ekraninda gizlenecek saglayici tipi / anahtari ya da `email_code` / `phone_code`. `InteractionStateData.HiddenProviders`; yalnizca ekran, yetki kurali degil.
-- **Apple:** panel `.p8` anahtarini `client_secret` alaninda saklar; `AppleProvider` once `private_key_pem`, yoksa `client_secret` okur. Ad yalnizca ilk giriste form `user` JSON'unda gelir.
+- **Apple:** panel `.p8` anahtarini `client_secret` alaninda saklar; `AppleProvider` once `private_key_pem`, yoksa `client_secret` okur. Ad yalnizca ilk giriste form `user` JSON'unda gelir. Hesap silinince Apple yetkisi iptal edilir (kural 5.1.1(v)): giriste `refresh_token` `PrincipalIdentity.RevocationTokenProtected` alanina sifreli yazilir, `AccountService.DeletePrincipalAsync` silmeden sonra `FederationRevoker` ile `appleid.apple.com/auth/revoke` cagirir (en iyi caba). Bu ozellikten once giris yapmis Apple kullanicisinin token'i yoktur; bir sonraki girisinde yazilir.
 - **Cikis:** `/idp/logout` istemciyi `client_id`'den, yoksa imzasi dogrulanan `id_token_hint`'in `aud`'undan bulur.
 - **AI dosyalari:** portal `wwwroot/llms.txt` ve `wwwroot/ai/booster-auth/SKILL.md`. Entegrasyon davranisi degisirse (uc, parametre, token) bunlari da guncelle.
 

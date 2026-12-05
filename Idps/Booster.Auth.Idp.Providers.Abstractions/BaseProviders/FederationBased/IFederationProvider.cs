@@ -14,4 +14,10 @@ public interface IFederationProvider : IIdentityProvider
         FederationCallback callback,
         ProviderConfig config,
         CancellationToken ct);
+
+    /// <summary>
+    /// Hesap silinince saglayicidaki yetkiyi iptal eder (<see cref="Models.ExternalIdentity.RevocationToken"/>).
+    /// Iptal ucu olmayan saglayicida bir sey yapmaz. Basarisizlikta false doner, istisna atmaz.
+    /// </summary>
+    Task<bool> RevokeAsync(string revocationToken, ProviderConfig config, CancellationToken ct);
 }
