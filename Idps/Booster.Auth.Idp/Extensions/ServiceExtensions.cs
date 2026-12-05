@@ -104,6 +104,8 @@ public static class ServiceExtensions
         services.AddScoped<Booster.Auth.Common.Internal.Licensing.ILicenseLimitService, Booster.Auth.Common.Internal.Licensing.LicenseLimitService>();
         services.AddScoped<Booster.Auth.Idp.Managers.UserManagers.InvitationManager>();
         services.AddScoped<Booster.Auth.Idp.Managers.AccountManagers.AccountService>();
+        // Bitmis oturum + yenileme token kayitlari (IP, cihaz) SessionRetentionDays (90) gun sonra silinir.
+        services.AddHostedService<Booster.Auth.Idp.Managers.RetentionManagers.SessionRetentionService>();
 
         // Yasal metinler ve ekran yazilari (uygulama sahibinin; panelin Sistem menusunden duzenlenir).
         services.AddScoped<Booster.Auth.Idp.Managers.LegalManagers.LegalContentService>();

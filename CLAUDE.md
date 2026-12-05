@@ -177,6 +177,7 @@ Public key portalin Genel sayfasinda gorunur; `LicensePublicKeys`'e eklenir.
 
 ## Yonetim kurallari (2026-11 E2E turu)
 - **Kullanici durumu:** `PUT idp/pools/users/status` (Active / Suspended). Askiya alma oturum ve yenileme token'larini hemen kapatir; kayit, rol ve iliskiler kalir.
+- **Oturum saklama:** `Managers/RetentionManagers/SessionRetentionService` gunde bir; suresi dolmus / iptal / silinmis isaretli oturum ve yenileme token satirlari (IP, cihaz, tarayici) `SessionRetentionDays` (varsayilan 90; 0 = kapali) gun sonra kalici silinir. Hesap silmede satirlar hemen iptal + silinmis isaretlenir, kayit bu sure sonunda gider.
 - **Panel kullanicilari** (yonetim havuzu) silinebilir / askiya alinabilir; kisi kendini ve son `admin`'i silemez / askiya alamaz.
 - **Silinen kullanicinin iliskileri:** AuthZ `ReadRelations` yalnizca kullaniciyla cagrilirsa modeldeki her tip icin okur (OpenFGA tip ister). Silme sonrasi Notification `DeletePrincipalNotifications` (gRPC, yanit beklenmez) o kullanicinin bildirim kayitlarini siler.
 - **FGA yazma / silme idempotent** (`FgaRelationManager`: on_duplicate / on_missing = ignore).
