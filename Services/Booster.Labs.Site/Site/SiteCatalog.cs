@@ -27,7 +27,7 @@ public static class SiteCatalog
         };
 
     /// <summary>Sozlesme metinlerinin son guncelleme tarihi (metin degisince guncelle).</summary>
-    public static readonly DateOnly LegalUpdated = new(2026, 12, 3);
+    public static readonly DateOnly LegalUpdated = new(2026, 12, 7);
 
     /// <param name="Indexable">false: arama motoruna kapali (noindex; canonical/hreflang yazilmaz, sitemap'e girmez).</param>
     public sealed record Page(string Slug, string View, bool Legal = false, bool Indexable = true)

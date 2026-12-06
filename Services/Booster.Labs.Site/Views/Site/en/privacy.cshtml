@@ -25,7 +25,10 @@
 <h3>2.1 Account and sign-in (game account)</h3>
 <p>
     Signing in is required; there is no guest mode. You sign in with your <b>game account</b>, which we operate ourselves. When you create an account and sign in, your email address, your name (profile information) and your password
-    (stored only as an irreversible hash) are processed. For security, sign-in events record the sign-in method, IP address and
+    (stored only as an irreversible hash) are processed. The phone number field on the sign-up form is optional; if you enter one it is
+    linked only to your account and used for account security and account recovery. If you sign in with Apple or Google, the account
+    identifier, name and email address that provider sends us (with Apple's "Hide My Email", the relay address Apple provides) are
+    processed. For security, sign-in events record the sign-in method, IP address and
     browser/device information (user agent). The game server does not keep a separate copy of your name or email; it knows you only
     by your account identifier (a random ID).
 </p>
@@ -66,8 +69,9 @@
 <p>
     The game is free and shows ads, served through these ad networks and mediation services: <b>Unity LevelPlay (ironSource)</b> and
     Unity Ads, <b>Google AdMob</b>, <b>AppLovin MAX</b> and <b>Meta Audience Network</b>. Under their own policies these networks collect
-    data such as the advertising ID (Android advertising ID / Apple IDFA if you allow it), IP address, device model, operating system,
-    language, app information and ad interactions in order to serve and measure ads and prevent fraud. To verify that a rewarded ad was
+    data such as the advertising ID (Android advertising ID / Apple IDFA if you allow it), IP address and the approximate location
+    derived from it (country/city level; precise GPS location is not collected), device model, operating system, language, app
+    information, ad interactions and crash and performance diagnostics in order to serve and measure ads and prevent fraud. To verify that a rewarded ad was
     really watched we pass your player ID (a random identifier) to the ad network. On our own server we log ad events (ad type, network,
     platform, result) and the country of your connection.
 </p>
