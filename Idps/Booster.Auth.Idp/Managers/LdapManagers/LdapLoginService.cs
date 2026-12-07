@@ -42,7 +42,6 @@ public sealed class LdapLoginService(
     IAsyncRepository<LocalCredential, IdpDbContext> credentialRepository,
     IAsyncRepository<PrincipalScope, IdpDbContext> principalScopeRepository,
     IAsyncRepository<PrincipalRole, IdpDbContext> principalRoleRepository,
-    AuthorizationService.AuthorizationServiceClient authorizationClient,
     UserManagers.EndUserFactory endUserFactory,
     ILogger<LdapLoginService> logger)
 {
@@ -195,8 +194,9 @@ public sealed class LdapLoginService(
 
         try
         {
-            // Lisans kullanici limiti (transaction + kilit). Doluysa "kayit su an kapali".
-            await endUserFactory.RunWithinUserLimitAsync(async _ =>
+            // Lisans kullanici limiti (transaction + kilit). Kilit altinda yalnizca say + ekle + commit; FGA end_user
+            // iliskisi commit'ten sonra yazilir (EndUserFactory). Doluysa "kayit su an kapali".
+            await endUserFactory.RunWithinUserLimitAsync(principal.Id, client.IsolationId, async _ =>
             {
                 await principalRepository.AddAsync(principal, ct);
                 await identityRepository.AddAsync(NewIdentity(principal.Id, meta, client, u), ct);
@@ -212,21 +212,13 @@ public sealed class LdapLoginService(
                         Id = EntityId.New(), PrincipalId = principal.Id, Scope = scopeName, CreatedTime = DateTimeOffset.UtcNow,
                     }, ct);
 
-                var endUser = new WriteRelationsRequest { IsolationId = AuthConstants.ManagementPoolId.ToString() };
-                endUser.Tuples.Add(new RelationTuple
-                {
-                    User = AuthConstants.User(principal.Id),
-                    Relation = AuthConstants.EndUserRelation,
-                    Object = AuthConstants.Pool(client.IsolationId),
-                });
-                await authorizationClient.WriteRelationsAsync(endUser, cancellationToken: ct);
-
                 await principalRepository.SaveChangesAsync(ct);
             }, ct, LicenseMessageKeys.RegistrationClosed);
         }
-        catch (Booster.ExceptionManager.Abstraction.Exceptions.BusinessException e) when (e.Message == LicenseMessageKeys.RegistrationClosed)
+        catch (Booster.ExceptionManager.Abstraction.Exceptions.BusinessException e)
+            when (e.Message is LicenseMessageKeys.RegistrationClosed or IdpMessageKeys.IdentifierAlreadyExists)
         {
-            throw Invalid(LicenseMessageKeys.RegistrationClosed);
+            throw Invalid(e.Message);
         }
 
         logger.LogInformation("LDAP ile ilk giris: kullanici olusturuldu {PrincipalId} (havuz {Pool}).", principal.Id, client.IsolationId);

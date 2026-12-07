@@ -58,7 +58,7 @@ public class RegisterController(
                 ? uiOptions.GetLoginChallengeUrl(command.InteractionKey)
                 : uiOptions.GetLoginUrl(command.InteractionKey));
         }
-        catch (ValidationException ex)
+        catch (Exception ex) when (ex is ValidationException or Booster.ExceptionManager.Abstraction.Exceptions.ServiceBusyException)
         {
             // Hata ile dönen formda politika YENİDEN set edilir; edilmezse
             // kullanıcı ikinci denemede kurallardan ve zorunlu alan
@@ -69,12 +69,8 @@ public class RegisterController(
             SetRegistrationRequirements(client);
             SetPasswordPolicy(client);
 
-            var lang = ResolveLang();
-            foreach (var err in ex.Errors)
-            {
-                var msg = await translationManager.GetAsync(err.ErrorMessage, lang, ct);
-                ModelState.AddModelError(err.PropertyName, msg);
-            }
+            // Yogunlukta (ServiceBusyException) form 503 + Retry-After ile yeniden gosterilir (AddFormErrorsAsync).
+            await AddFormErrorsAsync(ex, translationManager, ct);
 
             return View("Index", command);
         }

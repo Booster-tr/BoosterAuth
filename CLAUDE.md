@@ -114,6 +114,7 @@ Public key portalin Genel sayfasinda gorunur; `LicensePublicKeys`'e eklenir.
   - Self-servis kayitta son kullaniciya teknik detay gosterilmez; genel bir "kayit su an kapali" mesaji cikar (`LICENSE_REGISTRATION_CLOSED`).
   - **Uygulama:** `CommonInternal/.../Licensing/LicenseLimitService`.
     - Cagiran ACIK bir transaction icinde olmalidir. Servis `pg_advisory_xact_lock` alir, sayar ve doluysa reddeder; ekleme + commit kilit altinda yapilir. Boylece ayni anda iki istek son yeri alamaz.
+    - **Kilit altinda YAVAS IS YOK:** kilit o kaynagin TUM olusturmalarini siraya dizer. Parola ozeti, gRPC / HTTP cagrisi, e-posta kilitten ONCE ya da commit'ten SONRA yapilir; kilit altinda yalnizca say + ekle + commit kalir. Kilit beklemesi 5 sn ile sinirlidir (`SET LOCAL lock_timeout`); asilirsa `common.service_busy` (503, yeniden denenebilir).
     - Kullanicilar icin `EndUserFactory.RunWithinUserLimitAsync`; pool ve client icin `CreateUserPool` / `CreateClient` ornektir.
   - **Kontrol eden yollar:**
     - Kullanici: self-servis kayit, federasyon ilk girisi, panelden ekleme, CSV ice aktarma.
@@ -161,12 +162,18 @@ Public key portalin Genel sayfasinda gorunur; `LicensePublicKeys`'e eklenir.
 - **Federasyon state'i tarayiciya bagli:** challenge `booster_fed_binding` cerezini (etkilesim anahtari, SameSite=None) yazar; donuste esit degilse `federation_state_invalid`.
 - **Hesabim mevcut parola:** girisle ayni sayac ve kilit (havuz `MaxFailedAttempts` / `LockoutSeconds`).
 - **Istemci IP'si:** gateway basliga yalnizca `ClientIp:TrustedNetworks` icindeki proxy'den gelirse guvenir (`ClientIpResolver`; compose `TRUSTED_PROXY_NETWORK`, `CLIENT_IP_HEADER`) ve arka servislere `X-Forwarded-For`'u **Set** eder. Arka servisler ozel ag araliklarindan gelen `X-Forwarded-For/Proto`'yu uygular (`UseBoosterServices`). **Booster'in kendi kurulumu (Cloudflare):** `ClientIp__Header=CF-Connecting-IP` ve `ClientIp__TrustedNetworks__0=<cloudflared pod araligi>` verilmezse tum istekler tek IP'den gorunur.
+- **Gateway hiz sinirlari** (`GatewayRateLimiting`, ayar bolumu `RateLimit`; ortam degiskeni `RateLimit__PerIp__PermitsPerSecond` vb.): IP basina jeton kovasi 200/sn (kuyruk 50); statik dosyalar (GET/HEAD + uzanti) ayri kovada 1000/sn; kimlik bilgisi POST'lari (`/idp/register`, `/idp/ui/login`, `/idp/ui/forgot-password`, `/idp/ui/reset-password`) IP basina 30/dk; genel es zamanlilik 600 (kuyruk 100). 429 `Retry-After` tasir. `/idp/token`, JWKS ve discovery kimlik bilgisi sinirina GIRMEZ. IP her zaman `ClientIpResolver`'in cozdugu adrestir.
 - **IdP guvenlik basliklari:** CSP (`'self'`, Swagger haric; `form-action` YOK cunku giris formu redirect_uri'ye 302 ile gider), nosniff, Referrer-Policy; HSTS `X-Forwarded-Proto` sayesinde calisir. Gorunumlerde satir ici `style=` / `<script>` YAZMA.
 
 ## IdP akis kurallari (2026-11 E2E turu)
 - **Token kapsami** (`TokenGrantRules.BuildScope`): istenen standart OIDC kapsamlari + kullaniciya verilen kapsamlar + rollerinin kapsamlari. Ozel kapsami istemek yetmez. Yonetim havuzunda `booster:panel` varsayilan kapsamdir; admin icin `AdminBootstrapper` eksikse ekler.
 - **Audience** (`TokenGrantRules.ResolveAudience`): token istegindeki `resource`, yoksa authorize'daki, o da yoksa issuer (`/idp`). Issuer disi her audience uygulamanin `AllowedAudiences`'inda olmali (`invalid_target`).
 - **Refresh:** rol / kapsam her yenilemede guncel kayittan okunur; aktif olmayan kullanici yenileyemez.
+  - **Dondurme hosgorusu** (`RefreshReuseRules`, `IdpOptions__RefreshTokenReuseGraceSeconds`, varsayilan 60; 0 = kapali): dondurulmus token pencere icinde yeniden gelirse VE yerine verilen token hic kullanilmamissa mesru yeniden denemedir (yanit istemciye ulasmamistir): kullanilmamis token iptal edilir, yeni cift verilir, oturum kapanmaz. Pencere disinda ya da yeni token kullanilmissa oturum kapatilir (`idp.refresh_token_reuse_detected`). Pencere ilk dondurmeden sayilir, uzamaz; ayni anda TEK gecerli token.
+  - Dondurme kosullu UPDATE ile yapilir (`TryRotateAsync`): ayni token'la es zamanli iki istek iki gecerli token uretemez.
+- **Gecici yogunluk:** `ServiceBusyException` -> 503 + `Retry-After`, `code` = `common.service_busy`; `/token`'da `error` = `temporarily_unavailable`. Kayit ve giris formlari 503 ile yeniden gosterilir (`IdpBaseController.AddFormErrorsAsync`).
+- **Parola ozeti esigi:** ayni anda en fazla `HashingOptions__MaxConcurrentHashes` ozet (0 = `max(1, cekirdek - 1)`); fazlasi asenkron bekler, `HashingOptions__HashQueueTimeoutSeconds` (10) asilirsa 503. Istek yolunda `IPasswordHasher.HashAsync` / `VerifyAsync` kullan; senkron `Hash` / `Verify` yalnizca acilis icindir (thread bloke eder).
+- **Kullanici onbellegi** (`LocalPrincipalStore`): "bulunamadi" sonucu yalnizca 1 sn tutulur (once 5 dk: giris deneyip sonra kaydolan kullanici 5 dk giremiyordu). Fabrikanin verdigi dinamik omur (`CacheFactoryContext.SetDuration`) TAM uygulanir: fail-safe penceresi ayni sureye iner, 10 sn'lik varsayilan sapma (jitter) eklenmez.
 - **prompt=none / max_age / auth_time:** `AuthorizeEndpoint`; `auth_time` = oturumun `CreatedTime`'i (kod verisinde `AuthTime`). ID token yalnizca `openid` ile; `name` / `email` kapsama bagli.
 - **Token hatalari:** `/token` yaniti RFC 6749 `error` / `error_description` (+ `code`) tasir (`OAuthErrors`). `/authorize` dogrulama hatasi hata sayfasina gider.
 - **Izin ekrani:** `ConsentController` (`/ui/consent`); kapsam etkilesimden okunur, "allow" disi her POST ret (`access_denied`).
@@ -199,8 +206,10 @@ Public key portalin Genel sayfasinda gorunur; `LicensePublicKeys`'e eklenir.
 
 ## Kullanici ekleme ve davet (IdP)
 - **Tek olusturma noktasi:** `Managers/UserManagers/EndUserFactory` (Principal + varsayilan rol/kapsam + FGA `end_user`).
-  - Panelden ekleme (`POST pools/users`) ve CSV ice aktarma (`POST pools/users/import`) bunu kullanir.
-  - Self-servis kayit ve federasyon ilk girisi kendi kayitlarini olusturur ama limit kontrolunu `EndUserFactory.RunWithinUserLimitAsync` ile yapar.
+  - Panelden ekleme (`POST pools/users`) ve CSV ice aktarma (`POST pools/users/import`) bunu kullanir (`CreateInvitedAsync`).
+  - Self-servis kayit, federasyon ve LDAP ilk girisi kendi kayitlarini olusturur ama limit kontrolunu ve FGA iliskisini `EndUserFactory.RunWithinUserLimitAsync(principalId, poolId, create, ...)` ile yapar.
+  - Sira: (1) parola ozeti kilitten ONCE; (2) transaction + lisans kilidi altinda say + ekle + commit; (3) commit'ten SONRA FGA `end_user` (3 sn sinir). Ayni kimlik bilgisiyle es zamanli kayit tekil index'e carparsa `idp.identifier_already_exists`.
+  - **Iliski yazilamazsa** (iliskiyi okuyan tek yer yonetim API'sindeki `pool#end_user` kontroludur; nesne token'in `actor` havuzu = panel icin yonetim havuzu): YONETIM havuzunda yeni kullanici kalici silinir ve 503 doner (degismez: "panel kullanicisi varsa iliskisi de var"). DIGER havuzlarda kullanici kalir, iliski arka planda yeniden denenir (5 deneme, ~4 dk, bellekte; tukenirse Error logu, iliski eksik kalir ve hicbir akisi etkilemez). Neden: OpenFGA yazmalari depo basina sirayla isler; toplu kayitta hic okunmayan bir iliski yuzunden kayit reddedilmez. Musteri havuzunda `end_user` iliskisine dayanan yeni bir kontrol yazilacaksa once bu kural degismeli.
   - Yeni bir kullanici olusturma yolu yazarken BU SINIFI KULLAN; aksi halde yol lisans limitini atlar.
 - **LDAP / Active Directory:** havuzda `ldap` turunde kimlik saglayici (`IdentityProviders`; bind parolasi `ClientSecretEncrypted`) + giris politikasinda `LoginProviderType.Ldap`. Havuz basina TEK LDAP.
   - Baglanti kodu `CommonInternal/Booster.Auth.Ldap` (`LdapDirectory`): search-then-bind; BOS PAROLA reddedilir (anonim bind), filtre RFC 4515 ile kacislanir, coklu eslesme reddedilir. LDAPS/StartTLS sertifikasi OS guven deposuyla (kurum CA'si `EXTRA_CA_CERTS`).

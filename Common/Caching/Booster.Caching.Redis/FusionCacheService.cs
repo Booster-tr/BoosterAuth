@@ -98,7 +98,15 @@ public class FusionCacheService(IFusionCache fusionCache) : ICacheService
     private static void ApplyFactoryContext<T>(FusionCacheFactoryExecutionContext<T> fctx, CacheFactoryContext context)
     {
         if (context.Options.Duration.HasValue)
+        {
             fctx.Options.Duration = context.Options.Duration.Value;
+            // Fail-safe penceresi de kisalir (Apply ile ayni mantik): yoksa kisa omurlu bir sonuc ("bulunamadi"),
+            // fabrika hata verdiginde cagridaki uzun expiry boyunca bayat olarak donmeye devam ederdi.
+            fctx.Options.FailSafeMaxDuration = context.Options.Duration.Value;
+            // Varsayilan sapma (jitter, 10 sn) omre EKLENIR: 1 sn istenen bir girdi 1-11 sn yasardi (yerel testte
+            // goruldu: kayittan sonraki giris ~10 sn "bilgiler hatali" aliyordu). Dinamik omur TAM uygulanir.
+            fctx.Options.JitterMaxDuration = TimeSpan.Zero;
+        }
 
         if (context.Options.Tags is { Length: > 0 })
             fctx.Tags = context.Options.Tags;

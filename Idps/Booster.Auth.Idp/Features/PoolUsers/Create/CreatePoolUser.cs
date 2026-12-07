@@ -55,7 +55,6 @@ public class CreatePoolUserCommandHandler(
     PoolDataReader poolDataReader,
     EndUserFactory factory,
     InvitationManager invitations,
-    IAsyncRepository<Principal, IdpDbContext> principalRepository,
     IRequestContextAccessor requestContextAccessor)
     : ICommandHandler<CreatePoolUserCommand, CreatePoolUserResponse>
 {
@@ -71,17 +70,22 @@ public class CreatePoolUserCommandHandler(
         if (await factory.EmailExistsAsync(email, ct))
             throw new ValidationException([new ValidationFailure(nameof(cmd.Email), IdpMessageKeys.IdentifierAlreadyExists)]);
 
-        Principal? principal = null;
-        await factory.RunWithinUserLimitAsync(async c =>
+        Principal principal;
+        try
         {
-            principal = await factory.CreateInvitedAsync(pool, cmd.DisplayName, email, c);
-            await principalRepository.SaveChangesAsync(c);
-        }, ct);
+            // Limit kontrolu + kayit + FGA iliskisi (EndUserFactory). Iliski yazilamazsa kullanici geri alinir ve 503 doner.
+            principal = await factory.CreateInvitedAsync(pool, cmd.DisplayName, email, ct);
+        }
+        catch (BusinessException e) when (e.Message == IdpMessageKeys.IdentifierAlreadyExists)
+        {
+            // Ayni e-postayla es zamanli ikinci istek (cift tiklama): on kontrolu gecip tekil index'e carpti.
+            throw new ValidationException([new ValidationFailure(nameof(cmd.Email), IdpMessageKeys.IdentifierAlreadyExists)]);
+        }
 
-        // Davet e-postasi COMMIT'ten sonra: gonderim geri alinamaz; islem geri alinirsa e-posta gitmemis olur.
+        // Davet e-postasi kayit TAMAMLANDIKTAN sonra: gonderim geri alinamaz; islem geri alinirsa e-posta gitmemis olur.
         if (cmd.SendInvitation)
-            await invitations.SendAsync(principal!, cmd.UserPoolId, ct);
+            await invitations.SendAsync(principal, cmd.UserPoolId, ct);
 
-        return new CreatePoolUserResponse(principal!.Id, cmd.SendInvitation);
+        return new CreatePoolUserResponse(principal.Id, cmd.SendInvitation);
     }
 }

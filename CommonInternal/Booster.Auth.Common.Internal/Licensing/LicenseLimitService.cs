@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Booster.Auth.Common.Internal.Constants.Messages;
 using Booster.ExceptionManager.Abstraction.Exceptions;
 using Booster.Licensing.Runtime;
@@ -44,6 +45,11 @@ public sealed class LicenseLimitService(ILicenseStatusProvider license) : ILicen
     // Kaynak basina sabit kilit anahtari (bu uygulamaya ozel bir aralik).
     private const long LockBase = 0x426F6F73_7400; // "Boost"
 
+    private const int LockTimeoutSeconds = 5;
+
+    // PostgreSQL "lock_not_available": lock_timeout doldu.
+    private const string LockNotAvailable = "55P03";
+
     public async Task EnsureCanCreateAsync(DbContext db, LicensedResource resource,
         Func<CancellationToken, Task<int>> countExisting, CancellationToken ct, string? rejectWith = null)
     {
@@ -57,7 +63,20 @@ public sealed class LicenseLimitService(ILicenseStatusProvider license) : ILicen
         if (db.Database.CurrentTransaction is null)
             throw new InvalidOperationException("Lisans limit kontrolu acik bir transaction icinde yapilmalidir (yaris durumu).");
 
-        await db.Database.ExecuteSqlRawAsync($"SELECT pg_advisory_xact_lock({LockBase + (int)resource})", ct);
+        // Kilit beklemesi SINIRLI (5 sn): kilidi tutan istek takilirsa (yavas disk, kilitlenmis baglanti) bekleyenler
+        // suresiz yigilip baglanti havuzunu tuketmesin; sure dolunca "sistem yogun" (503, yeniden denenebilir) doner.
+        // SET LOCAL yalnizca bu transaction'i etkiler; kilit alininca varsayilana donulur ki cagiranin ekleme
+        // sorgulari bu sinira takilmasin. Tek komut = tek gidis-donus.
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                $"SET LOCAL lock_timeout = '{LockTimeoutSeconds}s'; SELECT pg_advisory_xact_lock({LockBase + (int)resource}); SET LOCAL lock_timeout TO DEFAULT;",
+                ct);
+        }
+        catch (DbException e) when (e.SqlState == LockNotAvailable)
+        {
+            throw new ServiceBusyException();
+        }
 
         if (await countExisting(ct) >= limit.Value)
             throw new BusinessException(rejectWith ?? resource switch

@@ -20,6 +20,7 @@ public static partial class ValidationErrors
     public const string MinLengthError = "common.min_length_error";
     public const string ContainsSpaceError = "common.contains_space_error";
     public const string InternalServerError = "common.internal_error";
+    public const string ServiceBusy = "common.service_busy";
     public const string InvalidRequest = "common.invalid_request";
     public const string ResourceNotFound = "common.resource_not_found";
     public const string ConcurrencyError = "common.concurrency_error";

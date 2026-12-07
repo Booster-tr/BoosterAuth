@@ -100,6 +100,16 @@ public sealed class IdpExceptionHandler(
                     return true;
                 }
 
+            case ServiceBusyException busyEx:
+                {
+                    // Gecici yogunluk (parola ozeti kuyrugu, kilit beklemesi, yetki servisi): 503 + Retry-After.
+                    // Istemci ayni istegi yeniden deneyebilir; 400 donseydi "girdi hatali" sanilirdi.
+                    httpContext.Response.Headers.RetryAfter = busyEx.RetryAfterSeconds.ToString();
+                    await WriteProblemAsync(error, StatusCodes.Status503ServiceUnavailable,
+                        await translationManager.GetAsync(busyEx.Message, lang, ct), ct);
+                    return true;
+                }
+
             case BusinessException bEx:
                 {
                     await WriteProblemAsync(error, StatusCodes.Status400BadRequest,
@@ -167,7 +177,11 @@ public sealed class IdpExceptionHandler(
         var contentType = "application/problem+json";
         if (ctx.Request.Path.Equals("/token", StringComparison.OrdinalIgnoreCase))
         {
-            var oauthError = status == StatusCodes.Status500InternalServerError ? "server_error" : OAuthErrors.ForToken(e.Exception);
+            // 503: RFC 6749'da token ucu icin ayri kod yok; "temporarily_unavailable" istemciye "oturumu kapatma,
+            // yeniden dene" der (invalid_grant donseydi mobil istemci kullaniciyi cikisa zorlardi).
+            var oauthError = status == StatusCodes.Status500InternalServerError ? "server_error"
+                : status == StatusCodes.Status503ServiceUnavailable ? "temporarily_unavailable"
+                : OAuthErrors.ForToken(e.Exception);
             problem.Extensions["error"] = oauthError;
             problem.Extensions["error_description"] = detail;
             contentType = "application/json";

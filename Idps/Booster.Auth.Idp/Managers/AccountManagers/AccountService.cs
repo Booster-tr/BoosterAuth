@@ -261,7 +261,7 @@ public sealed class AccountService(
         await passwordPolicyManager.EnsureNotReusedAsync(ctx.Client.Password, ctx.Principal.Id, newPassword, "NewPassword", ct);
 
         var credential = await db.LocalCredentials.FirstAsync(c => c.PrincipalId == ctx.Principal.Id, ct);
-        var newHash = passwordHasher.Hash(newPassword);
+        var newHash = await passwordHasher.HashAsync(newPassword, ct);
         credential.PasswordHash = newHash;
         credential.PasswordChangedAt = DateTimeOffset.UtcNow;
         credential.MustChangePassword = false;
@@ -473,7 +473,7 @@ public sealed class AccountService(
             throw Invalid("CurrentPassword", IdpMessageKeys.AccountLocked);
 
         if (credential is not null && !string.IsNullOrEmpty(currentPassword)
-            && passwordHasher.Verify(currentPassword, credential.PasswordHash))
+            && await passwordHasher.VerifyAsync(currentPassword, credential.PasswordHash, ct))
         {
             if (credential.FailedAttemptCount != 0 || credential.LockedUntil is not null)
                 await SaveLockoutAsync(credential, 0, null, ct);

@@ -65,7 +65,9 @@ builder.Services.AddGrpc();
 var app = builder.Build();
 
 // Parola ozeti yerel libsodium ile mi hesaplaniyor (false = yonetilen kutuphaneye dusuldu: calisir ama ~3,5 kat yavas).
-app.Logger.LogInformation("Argon2id yerel kutuphane: {UsesNative}", Booster.Hashing.OneWays.Argon.Argon2PasswordHasher.UsesNative);
+app.Logger.LogInformation("Argon2id yerel kutuphane: {UsesNative}; es zamanli ozet siniri: {MaxConcurrentHashes}",
+    Booster.Hashing.OneWays.Argon.Argon2PasswordHasher.UsesNative,
+    app.Services.GetRequiredService<Booster.Hashing.OneWays.Argon.Argon2PasswordHasher>().MaxConcurrentHashes);
 
 app.UseBoosterServices();
 

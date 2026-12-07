@@ -58,14 +58,10 @@ public class CredentialLoginController(IdpUiOptions uiOptions,
             cookieManager.Set(Response, result.SessionToken!, result.ExpiresAt!.Value);
             return Redirect(uiOptions.GetAuthorizeUrl(command.InteractionKey));
         }
-        catch (ValidationException ex)
+        catch (Exception ex) when (ex is ValidationException or Booster.ExceptionManager.Abstraction.Exceptions.ServiceBusyException)
         {
-            var lang = ResolveLang();
-            foreach (var err in ex.Errors)
-            {
-                var msg = await translationManager.GetAsync(err.ErrorMessage, lang, ct);
-                ModelState.AddModelError(err.PropertyName, msg);
-            }
+            // Yogunlukta (parola ozeti kuyrugu doldu) form 503 + Retry-After ile yeniden gosterilir (AddFormErrorsAsync).
+            await AddFormErrorsAsync(ex, translationManager, ct);
             var errorClient = await ResolveClientAsync(interactionStore, clientDataStore, command.InteractionKey, ct);
             SetIdentifierField(errorClient);
             SetPasswordlessMethods(errorClient);

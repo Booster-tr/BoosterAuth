@@ -34,7 +34,8 @@ public sealed class LocalProvider(
         if (!user.HasPassword)
             return IdentityResult.Fail("invalid_credentials");
 
-        if (!passwordHasher.Verify(request.Password, user.PasswordHash!))
+        // Asenkron: ozet havuzda ve esik (gate) arkasinda hesaplanir; giris dalgasinda istek thread'leri bloke olmaz.
+        if (!await passwordHasher.VerifyAsync(request.Password, user.PasswordHash!, ct))
             return IdentityResult.Fail("invalid_credentials");
 
         return IdentityResult.Success(

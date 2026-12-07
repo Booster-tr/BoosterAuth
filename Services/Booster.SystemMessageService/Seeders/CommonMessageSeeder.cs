@@ -28,6 +28,7 @@ public class CommonMessageSeeder(IServiceScopeFactory scopeFactory, ILogger<Comm
     [
         new(ValidationErrors.ProblemTitle, TrTitle, "Bir hata oluştu.", EnTitle, "Something went wrong."),
         new(ValidationErrors.InternalServerError, TrTitle, "Beklenmeyen bir sorun oluştu. Lütfen birkaç dakika sonra tekrar deneyin.", EnTitle, "An unexpected problem occurred. Please try again in a few minutes."),
+        new(ValidationErrors.ServiceBusy, "Yoğunluk", "Sistem şu anda yoğun. Lütfen birkaç saniye sonra tekrar deneyin.", "Busy", "The system is busy right now. Please try again in a few seconds."),
         new(ValidationErrors.ValidationError, "Doğrulama", "Girdiğiniz bilgilerde hata var.", "Validation", "There are problems with the information you entered."),
         new(ValidationErrors.DataIsNullException, "Kayıt", "Aradığınız kayıt bulunamadı.", "Record", "The record you are looking for was not found."),
 

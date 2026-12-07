@@ -59,6 +59,11 @@ public static class ServiceExtensions
 
         var hashingOptions = services.AddSettings<HashingOptions>(configuration);
         services.AddHashing(hashingOptions);
+        // Ozet kuyrugu tasmasi istemciye 503 (yeniden denenebilir) olarak donsun diye sarmalanir (BusyAwarePasswordHasher).
+        // Son kayit gecerlidir; esik (semafor) TEK kalsin diye ic sinif da singleton.
+        services.AddSingleton<Booster.Hashing.OneWays.Argon.Argon2PasswordHasher>();
+        services.AddSingleton<Booster.Hashing.OneWays.Argon.IPasswordHasher>(sp =>
+            new BusyAwarePasswordHasher(sp.GetRequiredService<Booster.Hashing.OneWays.Argon.Argon2PasswordHasher>()));
 
         services.AddScoped<OidcTokenService>();
         services.AddSingleton<OidcKeyService>();

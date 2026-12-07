@@ -28,6 +28,8 @@ Replace `https://auth.company.com` with the customer's Booster Auth address; ask
 - ID token claims: `sub`, `name`, `email`, `email_verified`, `nonce`, `auth_time`.
 - In .NET set `MapInboundClaims = false` so `sub`, `email`, `role` keep their names.
 - Role / scope changes appear in the user's NEXT token (a refresh reads the current roles / scopes), not in tokens already issued.
+- Refresh tokens are single use (rotated on every refresh). Send ONE refresh at a time. If the response was lost (timeout, 5xx), retry with the SAME refresh token: within 60 s, and as long as the replacement token was never used, you get a new pair. Any other reuse of an old refresh token revokes the whole session (`invalid_grant`, `code` = `idp.refresh_token_reuse_detected`).
+- Transient errors: `503` (`error` = `temporarily_unavailable` on `/idp/token`, `code` = `common.service_busy`) and `429` both carry `Retry-After`. Retry later; do NOT sign the user out (only `invalid_grant` means the session is gone).
 
 ## Sign-in options
 

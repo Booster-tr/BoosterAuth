@@ -47,8 +47,12 @@ public sealed class PasswordPolicyManager(
 
         var recentHashes = await RecentHashesQuery(principalId, policy.HistoryCount).ToListAsync(ct);
 
-        if (recentHashes.Any(hash => passwordHasher.Verify(newPassword, hash)))
-            throw Invalid(propertyName, IdpMessageKeys.PasswordReused);
+        // Sirayla ve asenkron: her karsilastirma tam bir Argon2 ozetidir; esik (gate) arkasinda, thread bloke etmeden.
+        foreach (var hash in recentHashes)
+        {
+            if (await passwordHasher.VerifyAsync(newPassword, hash, ct))
+                throw Invalid(propertyName, IdpMessageKeys.PasswordReused);
+        }
     }
 
     public async Task RecordAsync(

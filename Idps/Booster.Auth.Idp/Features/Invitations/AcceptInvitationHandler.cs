@@ -66,7 +66,7 @@ public sealed class AcceptInvitationHandler(
         }
 
         var now = DateTimeOffset.UtcNow;
-        var hash = passwordHasher.Hash(cmd.Password);
+        var hash = await passwordHasher.HashAsync(cmd.Password, ct);
 
         await credentialRepository.AddAsync(new LocalCredential
         {

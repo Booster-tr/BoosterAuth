@@ -34,7 +34,6 @@ public sealed class RegisterHandler(
     IAsyncRepository<PrincipalRole, IdpDbContext> principalRoleRepository,
     IPasswordHasher passwordHasher,
     IPasswordPolicyManager passwordPolicyManager,
-    AuthorizationService.AuthorizationServiceClient authorizationClient,
     ILocalUserStore userStore,
     ILoginChallengeManager loginChallengeManager,
     IRequestContextAccessor requestContextAccessor,
@@ -68,12 +67,10 @@ public sealed class RegisterHandler(
         {
             await EnsureIdentifiersAreUniqueAsync(userName, email, phone, ct);
 
-            // Lisans kullanici limiti (yaris durumuna karsi transaction + kilit). Doluysa son kullaniciya teknik
-            // ayrinti GOSTERILMEZ: genel "kayit su an kapali" mesaji; yonetici panelde limit uyarisini gorur.
-            try
-            {
-            await endUserFactory.RunWithinUserLimitAsync(async _ =>
-            {
+            // Parola ozeti kilitten ONCE: lisans kilidi tum kayitlari siraya dizer; ozet (islemci, ~20-70 ms) kilit
+            // altinda hesaplanirken toplu kayit saniyede 1-5'e dusuyordu. Sira dolarsa ServiceBusyException (503).
+            var passwordHash = await passwordHasher.HashAsync(cmd.Password, ct);
+
             var principal = new Principal
             {
                 Id = EntityId.New(),
@@ -90,34 +87,34 @@ public sealed class RegisterHandler(
             {
                 Id = EntityId.New(),
                 PrincipalId = principal.Id,
-                PasswordHash = passwordHasher.Hash(cmd.Password),
+                PasswordHash = passwordHash,
                 PasswordChangedAt = DateTimeOffset.UtcNow,
                 CreatedTime = DateTimeOffset.UtcNow
             };
 
-            await principalRepository.AddAsync(principal, ct);
-            await credentialRepository.AddAsync(credential, ct);
-            await passwordPolicyManager.RecordAsync(principal.Id, credential.PasswordHash, client.Password, ct);
-            await AssignDefaultsAsync(principal.Id, client, ct);
-
-            var endUser = new WriteRelationsRequest { IsolationId = AuthConstants.ManagementPoolId.ToString() };
-            endUser.Tuples.Add(new RelationTuple
+            // Lisans kullanici limiti (yaris durumuna karsi transaction + kilit). Kilit altinda yalnizca say + ekle +
+            // commit; FGA end_user iliskisi commit'ten sonra yazilir (EndUserFactory.RunWithinUserLimitAsync).
+            // Limit doluysa son kullaniciya teknik ayrinti GOSTERILMEZ: genel "kayit su an kapali" mesaji.
+            try
             {
-                User = AuthConstants.User(principal.Id),
-                Relation = AuthConstants.EndUserRelation,
-                Object = AuthConstants.Pool(client.IsolationId)
-            });
-            await authorizationClient.WriteRelationsAsync(endUser, cancellationToken: ct);
-
-            await principalRepository.SaveChangesAsync(ct);
+                await endUserFactory.RunWithinUserLimitAsync(principal.Id, client.IsolationId, async _ =>
+                {
+                    await principalRepository.AddAsync(principal, ct);
+                    await credentialRepository.AddAsync(credential, ct);
+                    await passwordPolicyManager.RecordAsync(principal.Id, credential.PasswordHash, client.Password, ct);
+                    await AssignDefaultsAsync(principal.Id, client, ct);
+                    await principalRepository.SaveChangesAsync(ct);
+                }, ct, LicenseMessageKeys.RegistrationClosed);
+            }
+            catch (Booster.ExceptionManager.Abstraction.Exceptions.BusinessException e)
+                when (e.Message is LicenseMessageKeys.RegistrationClosed or IdpMessageKeys.IdentifierAlreadyExists)
+            {
+                // IdentifierAlreadyExists: ayni bilgilerle es zamanli ikinci istek (cift tiklama) on kontrolu gecip
+                // tekil index'e carpti; form hatasi olarak gosterilir (once 500 donuyordu).
+                throw Invalid(e.Message);
+            }
 
             principalId = principal.Id;
-            }, ct, LicenseMessageKeys.RegistrationClosed);
-            }
-            catch (Booster.ExceptionManager.Abstraction.Exceptions.BusinessException e) when (e.Message == LicenseMessageKeys.RegistrationClosed)
-            {
-                throw Invalid(LicenseMessageKeys.RegistrationClosed);
-            }
         }
 
         // Havuz doğrulama istiyorsa kullanıcı giriş ekranına değil doğrudan kod
