@@ -64,6 +64,9 @@ builder.Services.AddGrpc();
 
 var app = builder.Build();
 
+// Parola ozeti yerel libsodium ile mi hesaplaniyor (false = yonetilen kutuphaneye dusuldu: calisir ama ~3,5 kat yavas).
+app.Logger.LogInformation("Argon2id yerel kutuphane: {UsesNative}", Booster.Hashing.OneWays.Argon.Argon2PasswordHasher.UsesNative);
+
 app.UseBoosterServices();
 
 // UseBoosterServices X-Forwarded-Proto'yu uyguladiktan SONRA: istek https gorunmezse HSTS eklenmez.
