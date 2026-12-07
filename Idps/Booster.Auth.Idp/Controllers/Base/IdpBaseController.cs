@@ -20,6 +20,34 @@ public class IdpBaseController : Controller
 
     public const string ClientLogoUrlKey = "ClientLogoUrl";
 
+    /// <summary>
+    /// Form gonderiminde yakalanan dogrulama ya da "sistem yogun" hatasini forma yazar (form yeniden gosterilir).
+    /// <para>
+    /// Yogunlukta (<see cref="Booster.ExceptionManager.Abstraction.Exceptions.ServiceBusyException"/>: parola ozeti
+    /// kuyrugu doldu vb.) yanit 503 + Retry-After olur ama govde yine formdur: kullanici ham JSON yerine "birkac saniye
+    /// sonra tekrar deneyin" yazisini gorur ve girdigi bilgiler kaybolmaz; yuk testi / izleme ise 503'u gorur.
+    /// </para>
+    /// </summary>
+    protected async Task AddFormErrorsAsync(
+        Exception exception, Booster.ExceptionManager.Abstraction.Translations.ITranslationManager translationManager, CancellationToken ct)
+    {
+        var lang = ResolveLang();
+
+        if (exception is Booster.ExceptionManager.Abstraction.Exceptions.ServiceBusyException busy)
+        {
+            Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            Response.Headers.RetryAfter = busy.RetryAfterSeconds.ToString();
+            ModelState.AddModelError(string.Empty, await translationManager.GetAsync(busy.Message, lang, ct));
+            return;
+        }
+
+        if (exception is FluentValidation.ValidationException validation)
+        {
+            foreach (var err in validation.Errors)
+                ModelState.AddModelError(err.PropertyName, await translationManager.GetAsync(err.ErrorMessage, lang, ct));
+        }
+    }
+
     protected async Task<ClientData?> ResolveClientAsync(
         ISecureCacheStore<InteractionStateData> interactionStore,
         IClientDataStore clientDataStore,

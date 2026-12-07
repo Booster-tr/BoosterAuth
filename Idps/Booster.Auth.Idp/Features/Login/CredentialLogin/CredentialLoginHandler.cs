@@ -172,7 +172,7 @@ public sealed class CredentialLoginHandler(
             var credential = await credentialRepository.GetAsync(c => c.PrincipalId == user.Id, cancellationToken: ct);
             if (credential is not null)
             {
-                credential.PasswordHash = passwordHasher.Hash(password);
+                credential.PasswordHash = await passwordHasher.HashAsync(password, ct);
                 credential.PasswordChangedAt = DateTimeOffset.UtcNow;
                 await credentialRepository.SaveChangesAsync(ct);
                 await cacheService.RemoveByTagAsync(LocalPrincipalStore.Tag(user.Id), ct);

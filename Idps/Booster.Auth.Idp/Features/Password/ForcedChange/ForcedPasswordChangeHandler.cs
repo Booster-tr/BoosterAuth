@@ -73,7 +73,7 @@ public sealed class ForcedPasswordChangeHandler(
         var credential = await credentialRepository.GetAsync(c => c.PrincipalId == pending.PrincipalId, cancellationToken: ct)
             ?? throw new AuthorizeException(IdpMessageKeys.PrincipalNotFound);
 
-        var newHash = passwordHasher.Hash(cmd.Password);
+        var newHash = await passwordHasher.HashAsync(cmd.Password, ct);
         credential.PasswordHash = newHash;
         credential.PasswordChangedAt = DateTimeOffset.UtcNow;
         credential.MustChangePassword = false;

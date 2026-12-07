@@ -80,6 +80,13 @@ public class GlobalExceptionHandler : IExceptionHandler
             statusCode = StatusCodes.Status429TooManyRequests;
             errorMessage = await translationService.GetAsync(tEx.Message, langHeader, cancellationToken);
         }
+        else if (exception is ServiceBusyException busyEx)
+        {
+            // Gecici yogunluk: istemci ayni istegi Retry-After kadar sonra yeniden deneyebilir.
+            statusCode = StatusCodes.Status503ServiceUnavailable;
+            httpContext.Response.Headers.RetryAfter = busyEx.RetryAfterSeconds.ToString();
+            errorMessage = await translationService.GetAsync(busyEx.Message, langHeader, cancellationToken);
+        }
         else if (exception is BusinessException bEx)
         {
             statusCode = StatusCodes.Status400BadRequest;

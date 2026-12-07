@@ -11,7 +11,67 @@ public sealed class Argon2PasswordHasher(HashingOptions options) : IPasswordHash
     private const int SaltSize = 16;
     private const int HashSize = 32;
 
+    // Esik (gate): ayni anda en fazla N ozet. Sinif singleton oldugu icin surec basina TEK semafor.
+    // Neden: ozet islemciye bagli ve senkron; sinirsizken kayit / giris dalgasi tum cekirdekleri ve istek
+    // thread'lerini doldurup token, saglik ve statik istekleri de bekletiyordu.
+    private readonly SemaphoreSlim _gate = new(ResolveMaxConcurrency(options), ResolveMaxConcurrency(options));
+    private readonly TimeSpan _queueTimeout = TimeSpan.FromSeconds(Math.Max(0, options.HashQueueTimeoutSeconds));
+
+    /// <summary>Uygulanan es zamanli ozet siniri (acilis logu / tanilama).</summary>
+    public int MaxConcurrentHashes { get; } = ResolveMaxConcurrency(options);
+
+    // Bir cekirdek ozet disi isler (token, saglik, statik) icin bos birakilir; tek cekirdekte en az 1.
+    private static int ResolveMaxConcurrency(HashingOptions o)
+        => o.MaxConcurrentHashes > 0 ? o.MaxConcurrentHashes : Math.Max(1, Environment.ProcessorCount - 1);
+
     public string Hash(string password)
+    {
+        if (!_gate.Wait(_queueTimeout))
+            throw new PasswordHashingBusyException();
+        try { return HashCore(password); }
+        finally { _gate.Release(); }
+    }
+
+    public bool Verify(string password, string storedHash)
+    {
+        if (!TryParse(password, storedHash, out var parsed))
+            return false;
+
+        if (!_gate.Wait(_queueTimeout))
+            throw new PasswordHashingBusyException();
+        try { return VerifyCore(password, parsed); }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<string> HashAsync(string password, CancellationToken ct = default)
+    {
+        if (!await _gate.WaitAsync(_queueTimeout, ct))
+            throw new PasswordHashingBusyException();
+        try
+        {
+            // Havuzda calisir: istek thread'i ne sirada ne hesapta bloke olur. Hesap yarida KESILMEZ (iptal belirteci
+            // verilmez); izin hesap bitince geri verilir, boylece istek iptal edilse bile sinir asilmaz.
+            return await Task.Run(() => HashCore(password), CancellationToken.None);
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<bool> VerifyAsync(string password, string storedHash, CancellationToken ct = default)
+    {
+        // Bozuk / bos kayit ozet hesaplatmaz: sira beklemeden reddedilir.
+        if (!TryParse(password, storedHash, out var parsed))
+            return false;
+
+        if (!await _gate.WaitAsync(_queueTimeout, ct))
+            throw new PasswordHashingBusyException();
+        try
+        {
+            return await Task.Run(() => VerifyCore(password, parsed), CancellationToken.None);
+        }
+        finally { _gate.Release(); }
+    }
+
+    private string HashCore(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(SaltSize);
         var hash = Derive(password, salt);
@@ -23,8 +83,11 @@ public sealed class Argon2PasswordHasher(HashingOptions options) : IPasswordHash
             Convert.ToBase64String(hash));
     }
 
-    public bool Verify(string password, string storedHash)
+    private readonly record struct ParsedHash(int Memory, int Iterations, int Parallelism, byte[] Salt, byte[] Expected);
+
+    private static bool TryParse(string password, string storedHash, out ParsedHash parsed)
     {
+        parsed = default;
         if (string.IsNullOrEmpty(password) || string.IsNullOrEmpty(storedHash))
             return false;
 
@@ -36,20 +99,23 @@ public sealed class Argon2PasswordHasher(HashingOptions options) : IPasswordHash
         if (paramMap is null)
             return false;
 
-        byte[] salt, expected;
         try
         {
-            salt = Convert.FromBase64String(parts[2]);
-            expected = Convert.FromBase64String(parts[3]);
+            parsed = new ParsedHash(paramMap.Value.mem, paramMap.Value.iter, paramMap.Value.par,
+                Convert.FromBase64String(parts[2]), Convert.FromBase64String(parts[3]));
+            return true;
         }
         catch (FormatException)
         {
             return false;
         }
+    }
 
-        var actual = Derive(password, salt, paramMap.Value.mem, paramMap.Value.iter, paramMap.Value.par, expected.Length);
+    private bool VerifyCore(string password, ParsedHash h)
+    {
+        var actual = Derive(password, h.Salt, h.Memory, h.Iterations, h.Parallelism, h.Expected.Length);
 
-        return CryptographicOperations.FixedTimeEquals(expected, actual);
+        return CryptographicOperations.FixedTimeEquals(h.Expected, actual);
     }
 
     private byte[] Derive(string password, byte[] salt)

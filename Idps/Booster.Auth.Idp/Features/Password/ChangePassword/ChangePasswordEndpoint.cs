@@ -64,13 +64,13 @@ public class ChangePasswordEndpoint(
             c => c.PrincipalId == principalId, cancellationToken: ct)
             ?? throw new BusinessException(IdpMessageKeys.PrincipalNotFound);
 
-        if (!passwordHasher.Verify(req.CurrentPassword, credential.PasswordHash))
+        if (!await passwordHasher.VerifyAsync(req.CurrentPassword, credential.PasswordHash, ct))
             throw Invalid(nameof(ChangePasswordRequest.CurrentPassword), IdpMessageKeys.CurrentPasswordInvalid);
 
         await passwordPolicyManager.EnsureNotReusedAsync(
             client.Password, principalId, req.NewPassword, nameof(ChangePasswordRequest.NewPassword), ct);
 
-        var newHash = passwordHasher.Hash(req.NewPassword);
+        var newHash = await passwordHasher.HashAsync(req.NewPassword, ct);
 
         credential.PasswordHash = newHash;
         credential.PasswordChangedAt = DateTimeOffset.UtcNow;

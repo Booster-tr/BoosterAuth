@@ -68,7 +68,7 @@ public sealed class ResetPasswordHandler(
         var credential = await credentialRepository.GetAsync(
             c => c.PrincipalId == reset.PrincipalId, cancellationToken: ct);
 
-        var newHash = passwordHasher.Hash(cmd.Password);
+        var newHash = await passwordHasher.HashAsync(cmd.Password, ct);
 
         // Davet edilip henuz parola belirlememis kullanicinin parola kaydi yoktur. Kod hesabin adresine gittigi icin
         // sahiplik kanitlanmistir: parola burada olusturulur (once "kullanici bulunamadi" hatasi veriliyordu).
