@@ -73,6 +73,13 @@ public class MemoryFusionCacheService(IFusionCache fusionCache) : ICacheService
     private static void ApplyFactoryContext<T>(FusionCacheFactoryExecutionContext<T> fctx, CacheFactoryContext context)
     {
         if (context.Options.Duration.HasValue)
+        {
             fctx.Options.Duration = context.Options.Duration.Value;
+            // Fail-safe penceresi de kisalir: yoksa kisa omurlu bir sonuc ("bulunamadi"), fabrika hata verdiginde
+            // varsayilan fail-safe suresi (saatler) boyunca bayat olarak donmeye devam ederdi. Sapma (jitter) da
+            // eklenmez: dinamik omur TAM uygulanir (Redis surumuyle ayni davranis).
+            fctx.Options.FailSafeMaxDuration = context.Options.Duration.Value;
+            fctx.Options.JitterMaxDuration = TimeSpan.Zero;
+        }
     }
 }

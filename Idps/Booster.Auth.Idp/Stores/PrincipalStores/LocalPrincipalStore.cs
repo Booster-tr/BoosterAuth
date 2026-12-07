@@ -19,6 +19,12 @@ public sealed class LocalPrincipalStore(
 {
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(5);
 
+    // "Bulunamadi" sonucu yalnizca cok kisa tutulur. 5 dk tutulurken "once giris denedi (hesap yok), sonra kaydoldu"
+    // diyen kullanici 5 dk boyunca "bilgiler hatali" aliyordu: kayit bu anahtarlari temizleyemez (anahtar, kimlik
+    // alani kombinasyonuna ve ulke koduna gore degisir; etiket ise henuz olmayan kullanicinin Id'sidir).
+    // 1 sn, var olmayan hesaba yapilan deneme yagmurunda veritabanini korumaya yeter.
+    private static readonly TimeSpan NotFoundTtl = TimeSpan.FromSeconds(1);
+
     public static string Tag(Guid principalId) => $"principal:{principalId}";
 
     private static string FindKey(
@@ -50,7 +56,10 @@ public sealed class LocalPrincipalStore(
                     cancellationToken: token);
 
                 if (principal is null)
+                {
+                    context.SetDuration(NotFoundTtl);
                     return null;
+                }
 
                 context.SetTags(Tag(principal.Id));
 
@@ -72,7 +81,10 @@ public sealed class LocalPrincipalStore(
                     p => p.Id == id, enableTracking: false, cancellationToken: token);
 
                 if (principal is null)
+                {
+                    context.SetDuration(NotFoundTtl);
                     return null;
+                }
 
                 context.SetTags(Tag(id));
 
