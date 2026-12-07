@@ -1,6 +1,5 @@
 using Booster.Observability;
 using Booster.Auth.YarpGateway;
-using System.Threading.RateLimiting;
 using Yarp.ReverseProxy.Transforms;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,29 +21,11 @@ builder.Services.AddReverseProxy()
         });
     });
 
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-    options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
-        // 1. App Key bazlı: Aynı uygulama anahtarından saniyede en fazla 50 istek
-        //PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-        //    RateLimitPartition.GetFixedWindowLimiter(
-        //        ctx.Request.Headers["x-api-key"].FirstOrDefault() ?? "anonymous",
-        //        _ => new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromSeconds(1) })),
-
-        // 2. IP bazlı: Aynı IP saniyede en fazla 25 istek
-        PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-            RateLimitPartition.GetFixedWindowLimiter(
-                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 25, Window = TimeSpan.FromSeconds(1) })),
-
-        // 3. Genel eşzamanlılık: Tüm gateway için en fazla 300 eşzamanlı istek
-        PartitionedRateLimiter.Create<HttpContext, string>(_ =>
-            RateLimitPartition.GetConcurrencyLimiter("global-concurrency",
-                _ => new ConcurrencyLimiterOptions { PermitLimit = 300 }))
-    );
-});
+// Hiz sinirlari: IP basina genel kova + statik dosya kovasi + kimlik bilgisi POST'lari + genel es zamanlilik.
+// Degerler "RateLimit" bolumunden (ortam degiskeniyle ezilebilir); varsayilanlar GatewayRateLimitOptions'ta.
+var rateLimitOptions = builder.Configuration.GetSection(GatewayRateLimitOptions.Section).Get<GatewayRateLimitOptions>()
+    ?? new GatewayRateLimitOptions();
+builder.Services.AddGatewayRateLimiter(rateLimitOptions);
 
 var app = builder.Build();
 
