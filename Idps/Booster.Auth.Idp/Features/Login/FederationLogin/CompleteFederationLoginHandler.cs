@@ -33,7 +33,6 @@ public sealed class CompleteFederationLoginHandler(
     IAsyncRepository<PrincipalScope, IdpDbContext> principalScopeRepository,
     IAsyncRepository<PrincipalRole, IdpDbContext> principalRoleRepository,
     ISessionStore sessionStore,
-    AuthorizationService.AuthorizationServiceClient authorizationClient,
     IRequestContextAccessor requestContextAccessor,
     Booster.Auth.Idp.Managers.UserManagers.EndUserFactory endUserFactory,
     Booster.Hashing.TwoWays.Aes.ISecretProtector secretProtector)
@@ -150,13 +149,7 @@ public sealed class CompleteFederationLoginHandler(
         CompleteFederationLoginCommand cmd,
         CancellationToken ct)
     {
-        Principal principal = null!;
-        try
-        {
-            // Lisans kullanici limiti (transaction + kilit). Doluysa genel "kayit su an kapali" hata ekrani.
-            await endUserFactory.RunWithinUserLimitAsync(async _ =>
-            {
-        principal = new Principal
+        var principal = new Principal
         {
             Id = EntityId.New(),
             DisplayName = external.DisplayName ?? email,
@@ -179,25 +172,23 @@ public sealed class CompleteFederationLoginHandler(
         };
         StoreRevocationToken(identity, external, state);
 
-        await principalRepository.AddAsync(principal, ct);
-        await identityRepository.AddAsync(identity, ct);
-        await AssignDefaultsAsync(principal.Id, client, ct);
-
-        var endUser = new WriteRelationsRequest { IsolationId = AuthConstants.ManagementPoolId.ToString() };
-        endUser.Tuples.Add(new RelationTuple
+        try
         {
-            User = AuthConstants.User(principal.Id),
-            Relation = AuthConstants.EndUserRelation,
-            Object = AuthConstants.Pool(state.IsolationId)
-        });
-        await authorizationClient.WriteRelationsAsync(endUser, cancellationToken: ct);
-
-        await principalRepository.SaveChangesAsync(ct);
+            // Lisans kullanici limiti (transaction + kilit). Kilit altinda yalnizca say + ekle + commit; FGA end_user
+            // iliskisi commit'ten sonra yazilir (EndUserFactory). Limit doluysa genel "kayit su an kapali" hata ekrani.
+            await endUserFactory.RunWithinUserLimitAsync(principal.Id, state.IsolationId, async _ =>
+            {
+                await principalRepository.AddAsync(principal, ct);
+                await identityRepository.AddAsync(identity, ct);
+                await AssignDefaultsAsync(principal.Id, client, ct);
+                await principalRepository.SaveChangesAsync(ct);
             }, ct, LicenseMessageKeys.RegistrationClosed);
         }
-        catch (Booster.ExceptionManager.Abstraction.Exceptions.BusinessException e) when (e.Message == LicenseMessageKeys.RegistrationClosed)
+        catch (Booster.ExceptionManager.Abstraction.Exceptions.BusinessException e)
+            when (e.Message is LicenseMessageKeys.RegistrationClosed or IdpMessageKeys.IdentifierAlreadyExists)
         {
-            throw new AuthorizeException(LicenseMessageKeys.RegistrationClosed);
+            // IdentifierAlreadyExists: ayni e-postayla es zamanli ikinci ilk giris (cift donus) tekil index'e carpti.
+            throw new AuthorizeException(e.Message);
         }
 
         return await OpenSessionAsync(principal.Id, state, client, cmd, ct);

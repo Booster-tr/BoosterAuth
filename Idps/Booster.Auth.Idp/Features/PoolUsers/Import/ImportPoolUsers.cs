@@ -60,7 +60,6 @@ public class ImportPoolUsersCommandHandler(
     PoolDataReader poolDataReader,
     EndUserFactory factory,
     InvitationManager invitations,
-    IAsyncRepository<Principal, IdpDbContext> principalRepository,
     IRequestContextAccessor requestContextAccessor)
     : ICommandHandler<ImportPoolUsersCommand, ImportPoolUsersResponse>
 {
@@ -115,11 +114,13 @@ public class ImportPoolUsersCommandHandler(
             Principal? newUser = null;
             try
             {
-                await factory.RunWithinUserLimitAsync(async c =>
-                {
-                    newUser = await factory.CreateInvitedAsync(pool, name, email, c);
-                    await principalRepository.SaveChangesAsync(c);
-                }, ct);
+                newUser = await factory.CreateInvitedAsync(pool, name, email, ct);
+            }
+            catch (BusinessException e) when (e.Message == IdpMessageKeys.IdentifierAlreadyExists)
+            {
+                // Ice aktarma surerken ayni e-posta baska bir yoldan kaydoldu: satir "zaten var" sayilir.
+                results.Add(new(row.Line, email, name, ImportRowStatus.AlreadyExists, null));
+                continue;
             }
             catch (BusinessException e) when (e.Message == LicenseMessageKeys.LimitUsers)
             {
