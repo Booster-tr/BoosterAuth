@@ -44,6 +44,16 @@ app.Use(async (ctx, next) =>
 
 app.UseStatusCodePagesWithReExecute("/bulunamadi");
 
+// Reklam aglarinin app-ads.txt taramasi: magaza kaydindaki gelistirici sitesi dil onekli (ör. boosterslabs.com/en). Standart dosyayi
+// alan adinin kokunde arar; yine de oneki yola katan tarayicilar icin /{dil}/app-ads.txt AYNI dosyayi dondurur (yonlendirme degil:
+// bazi tarayicilar yonlendirme izlemez). Dil kodu bicimden taninir (tr, en, pt-BR): siteye yeni dil eklenmeden de calisir.
+app.Use(async (ctx, next) =>
+{
+    if (AppAdsTxt.IsLanguagePrefixed(ctx.Request.Path.Value))
+        ctx.Request.Path = AppAdsTxt.RootPath;
+    await next();
+});
+
 // .webmanifest dogru tiple sunulsun.
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".webmanifest"] = "application/manifest+json";
@@ -64,3 +74,15 @@ app.UseRouting();
 app.MapControllers();
 
 app.Run();
+
+/// <summary>app-ads.txt yolu (IAB): kok dosya ve dil onekli kopyasinin tanimasi.</summary>
+public static partial class AppAdsTxt
+{
+    public const string RootPath = "/app-ads.txt";
+
+    /// <summary>/en/app-ads.txt, /pt-BR/app-ads.txt (buyuk/kucuk harf duyarsiz). Kok yol ve baska klasorler hayir.</summary>
+    public static bool IsLanguagePrefixed(string? path) => path is not null && LanguagePrefixed().IsMatch(path);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^/[a-z]{2}(-[a-z]{2,4})?/app-ads\.txt$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex LanguagePrefixed();
+}
